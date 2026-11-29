@@ -95,7 +95,7 @@ it('hides the reset-token action on the view page but keeps it on edit', functio
         ->assertActionDoesNotExist(TestAction::make('exclude_resetKey')->schemaComponent(true));
 });
 
-it('does not expose the wings daemon token on the view page', function () {
+it('does not expose the native node token on the view page', function () {
     $node = Node::factory()->create();
 
     [$viewer] = generateTestAccount([]);
@@ -122,14 +122,14 @@ it('redacts the daemon token in the config preview on the view page', function (
     $this->actingAs($viewer);
     livewire(ViewNode::class, ['record' => $node->getKey()])
         ->assertSuccessful()
-        ->assertSee('/etc/pelican/config.yml')
+        ->assertSee('/etc/helium-node/config.json')
         ->assertDontSee($node->daemon_token)
         ->assertDontSee($node->daemon_token_id);
 
-    expect($node->getYamlConfiguration(true))
+    expect($node->getNativeConfiguration()['Token'])
         ->toContain(Node::REDACTED)
         ->not->toContain($node->daemon_token)
-        ->and($node->getYamlConfiguration())
+        ->and($node->getNativeConfiguration(false)['Token'])
         ->toContain($node->daemon_token);
 });
 

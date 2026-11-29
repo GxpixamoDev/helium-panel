@@ -6,11 +6,12 @@ The preinstalled Java fixture has passed native supervisor and Panel integration
 
 | Feature | Tested result |
 |---|---|
+| Deployment | A clean Debian 13 x86-64 host installed the release, served its compiled assets, accepted the initial administrator login and listed the native node. A second run resolved the branch and downloaded its checked release from a local GitHub-compatible HTTPS mirror. The game world and rotated node credential survived the repeat install. |
 | Runtime and network | A Linux-package Luanti server created a world and answered a protocol handshake outside its private namespace. An additional allocation carried both TCP and UDP test traffic. |
 | Multiple nodes | One Pelican instance managed Luanti on two independent Debian VMs using the same game port. Each node rejected the other credential and foreign server UUID. |
 | Resource edits | The active Java service received a new CPU quota, memory ceiling and I/O weight. A tenant write above the disk quota failed in the kernel. |
 | Local backups | The backup UI created an archive. The signed download matched the stored byte count and SHA-256 and rejected token reuse. Overlay restore preserved an extra file. Full restore removed it. A read-only subuser could list backups and was denied download, restore and deletion. |
-| Scheduling | Pelican's due-schedule command ran power, console and backup tasks. The Java process echoed the scheduled command, and the Panel stored a successful scheduled backup. |
+| Scheduling | Pelican's due-schedule command ran power, console and backup tasks. The Java process echoed the scheduled command, and the Panel stored a successful scheduled backup. On a fresh deployment the systemd timer and database queue worker also completed a due backup. |
 | Files | The Java fixture passed browsing, creation, editor saves, binary upload/download and access isolation. Additional Panel client requests copied, renamed and changed the mode of a server file. |
 
 The native release uses node-local backups. The agent does not implement S3, off-node restore, SFTP or live migration. Private game networking currently supports inbound allocations and loopback. Games that require outbound authentication or matchmaking need additional runtime work. Minecraft Bedrock, SteamCMD games, Terraria, Rust, ARK and Source-engine games have no native certification in this release.

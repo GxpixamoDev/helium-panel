@@ -36,6 +36,7 @@ return [
             'all_up_to_date' => 'All up-to-date',
             'outdated' => ':outdated/:all outdated',
             'incompatible' => ':incompatible/:all incompatible',
+            'unreachable' => 'Could not verify the native agent on :count/:all nodes',
             'failed_incompatible' => ':incompatible/:all Nodes run a native agent older than :min, the minimum this Panel supports',
         ],
         'panelversion' => [

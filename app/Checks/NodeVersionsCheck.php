@@ -32,11 +32,13 @@ class NodeVersionsCheck extends Check
         $incompatible = $versions->filter(fn (string $version) => version_compare($version, $min, '<'))->count();
 
         $all = $all->count();
+        $unreachable = $all - $versions->count();
 
         $result = Result::make()
             ->meta([
                 'all' => $all,
                 'outdated' => $incompatible,
+                'unreachable' => $unreachable,
                 'incompatible' => $incompatible,
                 'latestVersion' => $min,
                 'minVersion' => $min,
@@ -46,6 +48,12 @@ class NodeVersionsCheck extends Check
             return $result
                 ->shortSummary(trans('admin/health.results.nodeversions.incompatible', ['incompatible' => $incompatible, 'all' => $all]))
                 ->failed(trans('admin/health.results.nodeversions.failed_incompatible', ['incompatible' => $incompatible, 'all' => $all, 'min' => $min]));
+        }
+
+        if ($unreachable > 0) {
+            $message = trans('admin/health.results.nodeversions.unreachable', ['count' => $unreachable, 'all' => $all]);
+
+            return $result->shortSummary($message)->warning($message);
         }
 
         return $result

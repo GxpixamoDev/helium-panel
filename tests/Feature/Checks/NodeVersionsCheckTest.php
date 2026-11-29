@@ -42,25 +42,24 @@ it('compares prereleases fully when the minimum is a prerelease', function (stri
     'final release' => ['1.0.0', true],
 ]);
 
-it('reports node versions by compatibility', function (array $versions, string $status) {
-    $fakes = ['api.github.com/*' => Http::response(['tag_name' => 'v1.1.0'])];
+it('reports native version and connectivity status', function (array $versions, string $status) {
+    config()->set('panel.native_agent_version', '0.7.0');
+    $fakes = [];
 
     foreach ($versions as $version) {
         $node = Node::factory()->create();
-        $fakes["$node->fqdn*"] = Http::response(
+        $fakes["$node->fqdn*"] = $version === null ? Http::response(null, 503) : Http::response(
             ['architecture' => 'amd64', 'cpu_count' => 1, 'kernel_version' => '6', 'os' => 'linux', 'version' => $version],
-            headers: ['User-Agent' => "Pelican Wings/v$version (id:$node->daemon_token_id)"],
+            headers: ['User-Agent' => "Helium Native/$version (id:$node->daemon_token_id)"],
         );
     }
-    $unreachable = Node::factory()->create();
-    $fakes["$unreachable->fqdn*"] = Http::response(null, 500);
 
     Http::fake($fakes);
 
     expect(app(NodeVersionsCheck::class)->run()->status)->toEqual(Status::from($status));
 })->with([
-    'all latest' => [['1.1.0', '1.1.0'], 'ok'],
-    'outdated but compatible' => [['1.1.0', '1.0.0'], 'warning'],
-    'release candidate of minimum' => [['1.1.0', '1.0.0-rc.3'], 'warning'],
-    'incompatible' => [['1.1.0', '0.9.0'], 'failed'],
+    'current and newer' => [['0.7.0', '0.8.0'], 'ok'],
+    'unreachable node' => [['0.7.0', null], 'warning'],
+    'all unavailable' => [[null], 'warning'],
+    'incompatible node' => [['0.6.0', null], 'failed'],
 ]);

@@ -4,14 +4,14 @@ use App\Enums\ContainerStatus;
 use App\Models\Node;
 use Illuminate\Support\Facades\Http;
 
-function wingsResponse(Node $node, ?array $body, int $status = 200): Closure
+function nativeResponse(Node $node, ?array $body, int $status = 200): Closure
 {
-    return fn () => Http::response($body, $status, ['User-Agent' => "Pelican Wings/v1.0.0 (id:$node->daemon_token_id)"]);
+    return fn () => Http::response($body, $status, ['User-Agent' => "Helium Native/0.7.0 (id:$node->daemon_token_id)"]);
 }
 
 it('returns the state the daemon reports', function () {
     $server = createServerModel();
-    Http::fake(["{$server->node->fqdn}*" => wingsResponse($server->node, ['state' => 'running'])]);
+    Http::fake(["{$server->node->fqdn}*" => nativeResponse($server->node, ['state' => 'running'])]);
 
     expect($server->retrieveStatus())->toBe(ContainerStatus::Running);
 });
@@ -34,7 +34,7 @@ it('keeps asking other nodes while one is unreachable', function () {
     $up = createServerModel();
     Http::fake([
         "{$down->node->fqdn}*" => Http::failedConnection(),
-        "{$up->node->fqdn}*" => wingsResponse($up->node, ['state' => 'offline']),
+        "{$up->node->fqdn}*" => nativeResponse($up->node, ['state' => 'offline']),
     ]);
 
     expect($down->retrieveStatus())->toBe(ContainerStatus::Missing)
@@ -45,7 +45,7 @@ it('keeps asking other nodes while one is unreachable', function () {
 it('asks the node again once its backoff ends', function () {
     $server = createServerModel();
     $server->node->markUnreachable();
-    Http::fake(["{$server->node->fqdn}*" => wingsResponse($server->node, ['state' => 'running'])]);
+    Http::fake(["{$server->node->fqdn}*" => nativeResponse($server->node, ['state' => 'running'])]);
 
     expect($server->retrieveStatus())->toBe(ContainerStatus::Missing);
     Http::assertSentCount(0);
@@ -72,7 +72,7 @@ it('applies the backoff to resource lookups too', function () {
 
 it('returns the utilization the daemon reports', function () {
     $server = createServerModel();
-    Http::fake(["{$server->node->fqdn}*" => wingsResponse($server->node, ['state' => 'running', 'utilization' => ['memory_bytes' => 1024]])]);
+    Http::fake(["{$server->node->fqdn}*" => nativeResponse($server->node, ['state' => 'running', 'utilization' => ['memory_bytes' => 1024]])]);
 
     expect($server->retrieveResources())->toBe(['memory_bytes' => 1024]);
 });
@@ -81,8 +81,8 @@ it('does not mark a node unreachable when it only lacks the server', function ()
     $node = Node::factory()->create();
     [$missing, $other] = [createServerModel(['node_id' => $node->id]), createServerModel(['node_id' => $node->id])];
     Http::fake(["$node->fqdn*" => Http::sequence()
-        ->pushResponse(Http::response(null, 404, ['User-Agent' => "Pelican Wings/v1.0.0 (id:$node->daemon_token_id)"]))
-        ->pushResponse(Http::response(['state' => 'running'], 200, ['User-Agent' => "Pelican Wings/v1.0.0 (id:$node->daemon_token_id)"])),
+        ->pushResponse(Http::response(null, 404, ['User-Agent' => "Helium Native/0.7.0 (id:$node->daemon_token_id)"]))
+        ->pushResponse(Http::response(['state' => 'running'], 200, ['User-Agent' => "Helium Native/0.7.0 (id:$node->daemon_token_id)"])),
     ]);
 
     expect($missing->retrieveStatus())->toBe(ContainerStatus::Missing)
