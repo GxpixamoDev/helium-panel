@@ -4,6 +4,7 @@ namespace App\Console\Commands\Node;
 
 use App\Models\Node;
 use Illuminate\Console\Command;
+use Symfony\Component\Yaml\Yaml;
 
 class NodeConfigurationCommand extends Command
 {
@@ -34,7 +35,7 @@ class NodeConfigurationCommand extends Command
         if ($format === 'json') {
             $this->output->write(json_encode($node->getNativeConfiguration(false), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         } else {
-            $this->output->write(\Symfony\Component\Yaml\Yaml::dump($node->getNativeConfiguration(false)));
+            $this->output->write(Yaml::dump($node->getNativeConfiguration(false)));
         }
 
         $this->output->newLine();

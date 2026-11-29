@@ -1,5 +1,8 @@
 # Helium native supervisor
 
+The combined Helium distribution includes this module under `native-agent/`. Follow `deployment/helium/README.md` at the Panel repository root to install the Panel and native node from a pushed GitHub commit. The historical phase instructions below describe the individual fixtures. Current native operations also include network allocations, live resource edits, quotas, preinstalled runtime profiles, and local backups.
+
+
 This independently deployable Go service runs administrator-registered processes under systemd. Each server has a stable UUID, dedicated Linux account, private network and state directory, and its own cgroup. Pelican's existing UI runs the preinstalled Java fixture and installs the reviewed Vanilla Minecraft Egg on the Java 21 profile. The game runtime uses private networking. [Node setup and browser tests](deployment/PELICAN.md)
 
 ## Build and test

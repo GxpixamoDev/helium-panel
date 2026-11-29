@@ -39,12 +39,13 @@ $node = DB::transaction(function () use ($host, $scheme, $gameIp, $email, $passw
     $node->backupHosts()->syncWithoutDetaching([$backupHost->id]);
     if (!Egg::where('uuid', '9ac39f3d-0c34-4d93-8174-c52ab9e6c57b')->exists()) {
         $egg = app(EggImporterService::class)->fromContent(file_get_contents(__DIR__ . '/vanilla.yaml'));
-        $egg->update(['docker_images'=>['Native Java 21'=>'ghcr.io/pelican-eggs/yolks:java_21']]);
-        $egg->variables()->where('env_variable','VANILLA_VERSION')->update(['default_value'=>'1.21.1']);
+        $egg->update(['docker_images' => ['Native Java 21' => 'ghcr.io/pelican-eggs/yolks:java_21']]);
+        $egg->variables()->where('env_variable', 'VANILLA_VERSION')->update(['default_value' => '1.21.1']);
     }
-    if (!Egg::where('uuid','591145c7-2dfb-44a2-9d8e-f578144901bf')->exists()) {
+    if (!Egg::where('uuid', '591145c7-2dfb-44a2-9d8e-f578144901bf')->exists()) {
         app(EggImporterService::class)->fromContent(file_get_contents(__DIR__ . '/luanti.yaml'));
     }
+
     return $node;
 });
 echo json_encode($node->getNativeConfiguration(false), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);

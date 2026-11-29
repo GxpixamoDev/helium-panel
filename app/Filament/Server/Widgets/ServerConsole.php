@@ -6,6 +6,7 @@ use App\Enums\ContainerStatus;
 use App\Enums\NodeJwtScope;
 use App\Enums\SubuserPermission;
 use App\Exceptions\Http\HttpForbiddenException;
+use App\Filament\Admin\Resources\Nodes\NodeResource;
 use App\Livewire\AlertBanner;
 use App\Models\Server;
 use App\Models\User;
@@ -134,7 +135,7 @@ class ServerConsole extends Widget
                 Action::make('exclude_troubleshooting')
                     ->label('Open node settings')
                     ->color('gray')
-                    ->url(\App\Filament\Admin\Resources\Nodes\NodeResource::getUrl('edit', ['record' => $this->server->node], panel: 'admin'), true),
+                    ->url(NodeResource::getUrl('edit', ['record' => $this->server->node], panel: 'admin'), true),
             ] : [])
             ->danger()
             ->send();

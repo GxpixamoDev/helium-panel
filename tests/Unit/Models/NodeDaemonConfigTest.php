@@ -25,6 +25,27 @@ class NodeDaemonConfigTest extends TestCase
         return $node;
     }
 
+    public function test_native_proxy_configuration_separates_listener_and_public_audience(): void
+    {
+        $node = $this->makeNode(null);
+        $node->behind_proxy = true;
+        $node->daemon_listen = 8081;
+        $node->daemon_connect = 8443;
+
+        $public = $node->getNativeConfiguration();
+        $this->assertSame('127.0.0.1:8081', $public['Listen']);
+        $this->assertSame('https://node.example.com:8443', $public['Audience']);
+        $this->assertTrue($public['BehindProxy']);
+        $this->assertFalse($public['LocalTest']);
+        $this->assertSame('', $public['Key']);
+        $this->assertSame(Node::REDACTED, $public['TokenID']);
+        $this->assertSame(Node::REDACTED, $public['Token']);
+
+        $private = $node->getNativeConfiguration(false);
+        $this->assertSame('token-id', $private['TokenID']);
+        $this->assertSame('token', $private['Token']);
+    }
+
     public function test_unset_keys_are_not_sent_to_wings(): void
     {
         $config = $this->makeNode(null)->getConfiguration();

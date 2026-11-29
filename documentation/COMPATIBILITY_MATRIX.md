@@ -2,6 +2,19 @@
 
 The preinstalled Java fixture has passed native supervisor and Panel integration tests on Debian 13 x86-64 with OpenJDK 21.0.13.1 and systemd 257.13. The verified path covers admin creation, console and power permissions, status and resource updates, and deletion. The native installer also passed installation and reinstallation of the bundled Vanilla Minecraft Egg with Minecraft 1.21.1 and Java 21. The startup and settings pages supplied the JAR name and version. The admin log exposed the verified artifact and the reason for a failed reinstall. The runtime reached Minecraft’s EULA prompt. Multiplayer connections and world persistence remain unverified. Importing an Egg proves that Panel recognizes its format. Executability depends on the selected runtime image, installer image and entrypoint, script, startup command, parser rules, allocations and host architecture. Record results per Egg revision and image selection.
 
+## Native release verification
+
+| Feature | Tested result |
+|---|---|
+| Runtime and network | A Linux-package Luanti server created a world and answered a protocol handshake outside its private namespace. An additional allocation carried both TCP and UDP test traffic. |
+| Multiple nodes | One Pelican instance managed Luanti on two independent Debian VMs using the same game port. Each node rejected the other credential and foreign server UUID. |
+| Resource edits | The active Java service received a new CPU quota, memory ceiling and I/O weight. A tenant write above the disk quota failed in the kernel. |
+| Local backups | The backup UI created an archive. The signed download matched the stored byte count and SHA-256 and rejected token reuse. Overlay restore preserved an extra file. Full restore removed it. A read-only subuser could list backups and was denied download, restore and deletion. |
+| Scheduling | Pelican's due-schedule command ran power, console and backup tasks. The Java process echoed the scheduled command, and the Panel stored a successful scheduled backup. |
+| Files | The Java fixture passed browsing, creation, editor saves, binary upload/download and access isolation. Additional Panel client requests copied, renamed and changed the mode of a server file. |
+
+The native release uses node-local backups. The agent does not implement S3, off-node restore, SFTP or live migration. Private game networking currently supports inbound allocations and loopback. Games that require outbound authentication or matchmaking need additional runtime work. Minecraft Bedrock, SteamCMD games, Terraria, Rust, ARK and Source-engine games have no native certification in this release.
+
 ## Egg fields and node capabilities
 
 | Surface | Evidence in current source | Proposed handling and acceptance test |
