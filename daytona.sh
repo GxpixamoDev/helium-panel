@@ -76,7 +76,14 @@ export DB_DATABASE="$state/database.sqlite"
 touch "$DB_DATABASE"
 "$PHP_BINARY" artisan migrate --force --seed
 if ! "$PHP_BINARY" -r 'exit((new PDO("sqlite:".getenv("DB_DATABASE")))->query("SELECT COUNT(*) FROM users")->fetchColumn() > 0 ? 0 : 1);'; then
-  "$PHP_BINARY" artisan p:user:make --admin=1 --username=admin
+  while true; do
+    read -rp 'Administrator email address: ' email || fail 'Run the launcher in an interactive terminal.'
+    if printf '%s' "$email" | "$PHP_BINARY" -r 'exit(filter_var(stream_get_contents(STDIN), FILTER_VALIDATE_EMAIL) ? 0 : 1);'; then
+      break
+    fi
+    printf 'Enter a complete email address, for example name@example.com.\n' >&2
+  done
+  "$PHP_BINARY" artisan p:user:make --admin=1 --username=admin --email="$email"
 fi
 cat >"$state/Caddyfile" <<'CADDY'
 {
