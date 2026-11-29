@@ -22,6 +22,7 @@ import (
 
 type fileRequest struct {
 	Operation, Path, Name string
+	Edits                 []fileEdit
 	Files                 []string
 	Exclusive             bool
 	Size                  int64
@@ -103,6 +104,14 @@ func operate(root *os.Root, p string, q fileRequest) error {
 	switch q.Operation {
 	case "list-directory":
 		return listDirectory(root, p)
+	case "copy":
+		if err := copyRegular(root, p); err != nil {
+			return err
+		}
+	case "rename", "chmod":
+		if err := editFiles(root, p, q); err != nil {
+			return err
+		}
 	case "contents":
 		f, err := root.OpenFile(p, syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
 		if err != nil {
@@ -275,6 +284,15 @@ func (s *Server) fileOperation(ctx context.Context, w http.ResponseWriter, r *ht
 	case "write":
 		if r.Method != "POST" || q.Size < 0 {
 			http.Error(w, "length required", 411)
+			return
+		}
+	case "rename", "chmod", "copy":
+		method := "POST"
+		if q.Operation == "rename" {
+			method = "PUT"
+		}
+		if r.Method != method || readEdits(w, r, &q) != nil {
+			http.Error(w, "invalid file modification", 400)
 			return
 		}
 	case "delete", "create-directory":

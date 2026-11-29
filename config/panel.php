@@ -21,6 +21,8 @@ return [
         'egg_index_url' => env('PANEL_EGG_INDEX_URL', 'https://raw.githubusercontent.com/pelican-eggs/pelican-eggs.github.io/refs/heads/main/content/pelican.json'),
     ],
 
+    'native_agent_version' => '0.7.0',
+
     'wings' => [
         // Oldest Wings this Panel supports. Older nodes get a warning, nothing is blocked.
         'min_version' => env('PANEL_WINGS_MIN_VERSION', '1.0.0'),

@@ -21,5 +21,5 @@ cp native-agent/LICENSE "$stage/native/LICENSE"
 (cd native-agent && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$stage/bin/" ./cmd/...)
 javac --release 17 -d "$stage/native" native-agent/tests/Fixture.java
 git rev-parse HEAD > "$stage/revision"
-tar -C "$stage" -czf "$out/helium-linux-amd64.tar.gz" panel bin native revision
+tar --owner=0 --group=0 --mode="u+rwX,go+rX,go-w" -C "$stage" -czf "$out/helium-linux-amd64.tar.gz" panel bin native revision
 (cd "$out" && sha256sum helium-linux-amd64.tar.gz > helium-linux-amd64.tar.gz.sha256)

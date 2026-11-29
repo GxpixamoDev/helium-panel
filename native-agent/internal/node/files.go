@@ -56,14 +56,14 @@ func (n *Node) fileProxy(w http.ResponseWriter, r *http.Request, id, op, method 
 	io.Copy(w, resp.Body)
 }
 func (n *Node) daemonFile(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("User-Agent", "Helium Native/0.4.0 (id:"+n.cfg.TokenID+")")
+	w.Header().Set("User-Agent", "Helium Native/"+Version+" (id:"+n.cfg.TokenID+")")
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+n.cfg.Token)) != 1 {
 		http.Error(w, "unauthorized", 401)
 		return
 	}
 	op := r.PathValue("op")
 	switch r.Method + " " + op {
-	case "GET list-directory", "GET contents", "POST create-directory", "POST delete", "POST write":
+	case "GET list-directory", "GET contents", "POST create-directory", "POST delete", "POST write", "PUT rename", "POST copy", "POST chmod":
 	default:
 		http.NotFound(w, r)
 		return

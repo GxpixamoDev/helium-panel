@@ -18,6 +18,11 @@ final class WingsBackupSchema extends BackupAdapterSchema
 {
     public function __construct(private readonly DaemonBackupRepository $repository, private readonly NodeJWTService $jwtService) {}
 
+    public function getName(): string
+    {
+        return 'Local node storage';
+    }
+
     public function getId(): string
     {
         return 'wings';

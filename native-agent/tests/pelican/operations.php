@@ -54,6 +54,28 @@ switch ($argv[1]) {
         $s->subusers()->updateOrCreate(['user_id'=>User::where('username','fixtureviewer')->sole()->id], ['permissions'=>['backup.read','websocket.connect']]);
         echo $s->uuid_short.PHP_EOL;
         break;
+    case 'schedule':
+        $schedule=$s->schedules()->create(['name'=>'Native scheduler smoke test','cron_minute'=>'*','next_run_at'=>now()->subMinute()]);
+        try {
+            foreach ([['power','start'], ['command','scheduled-echo-'.$schedule->id], ['backup','*.skip']] as $n=>[$action,$payload]) {
+                $schedule->tasks()->create(['action'=>$action,'payload'=>$payload,'sequence_id'=>$n+1,'time_offset'=>0]);
+            }
+            // Start before the due tick so that stdin is ready when the command task runs.
+            $repo->power('start')->throw();
+            sleep(3);
+            $before=$s->backups()->where('is_scheduled',true)->count();
+            Illuminate\Support\Facades\Artisan::call('p:schedule:process');
+            for ($i=0;$i<40;$i++) {
+                $done=$s->backups()->where('is_scheduled',true)->where('is_successful',true)->count();
+                if ($done>$before && $schedule->refresh()->last_run_at && !$schedule->is_processing) {
+                    echo "Scheduled power, console command and backup completed (scheduled-echo-$schedule->id)".PHP_EOL;
+                    break;
+                }
+                sleep(1);
+            }
+            if ($i===40) { throw new RuntimeException('Schedule did not finish'); }
+        } finally { $schedule->delete(); }
+        break;
     case 'backup':
         echo app(App\Services\Backups\InitiateBackupService::class)->setIgnoredFiles(['*.skip'])->handle($s,'Native archive test')->uuid.PHP_EOL;
         break;

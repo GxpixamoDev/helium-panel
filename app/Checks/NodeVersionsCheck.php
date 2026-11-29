@@ -3,15 +3,12 @@
 namespace App\Checks;
 
 use App\Models\Node;
-use App\Services\Helpers\SoftwareVersionService;
 use Spatie\Health\Checks\Check;
 use Spatie\Health\Checks\Result;
 use Spatie\Health\Enums\Status;
 
 class NodeVersionsCheck extends Check
 {
-    public function __construct(private SoftwareVersionService $versionService) {}
-
     public function run(): Result
     {
         $all = Node::all();
@@ -31,18 +28,17 @@ class NodeVersionsCheck extends Check
             ->pluck('version')
             ->filter();
 
-        $incompatible = $versions->reject(fn (string $version) => $this->versionService->isCompatibleWings($version))->count();
-        $outdated = $versions->reject(fn (string $version) => $this->versionService->isLatestWings($version))->count();
+        $min = config('panel.native_agent_version');
+        $incompatible = $versions->filter(fn (string $version) => version_compare($version, $min, '<'))->count();
 
         $all = $all->count();
-        $min = config('panel.wings.min_version');
 
         $result = Result::make()
             ->meta([
                 'all' => $all,
-                'outdated' => $outdated,
+                'outdated' => $incompatible,
                 'incompatible' => $incompatible,
-                'latestVersion' => $this->versionService->latestWingsVersion(),
+                'latestVersion' => $min,
                 'minVersion' => $min,
             ]);
 
@@ -50,12 +46,6 @@ class NodeVersionsCheck extends Check
             return $result
                 ->shortSummary(trans('admin/health.results.nodeversions.incompatible', ['incompatible' => $incompatible, 'all' => $all]))
                 ->failed(trans('admin/health.results.nodeversions.failed_incompatible', ['incompatible' => $incompatible, 'all' => $all, 'min' => $min]));
-        }
-
-        if ($outdated > 0) {
-            return $result
-                ->shortSummary(trans('admin/health.results.nodeversions.outdated', ['outdated' => $outdated, 'all' => $all]))
-                ->warning(trans('admin/health.results.nodeversions.failed', ['outdated' => $outdated, 'all' => $all]));
         }
 
         return $result

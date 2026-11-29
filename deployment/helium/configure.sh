@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 bundle=$1 mode=$2 domain=$3 email=$4 password_file=$5 game_ip=$6 slots=$7 data_gib=$8
+node_config=${9:-}
 revision=$(cat "$bundle/revision")
 state=/var/lib/helium-install
 app=/opt/helium-panel
@@ -24,19 +25,25 @@ else printf '%s\n' "$settings" >"$state/settings"; fi
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y --no-install-recommends caddy php8.4-fpm php8.4-cli php8.4-intl php8.4-mbstring php8.4-zip php8.4-sqlite3 php8.4-xml php8.4-curl php8.4-gd php8.4-bcmath quota e2fsprogs busybox-static curl ca-certificates jq openjdk-21-jre-headless
+packages=(python3 iproute2 quota e2fsprogs busybox-static curl ca-certificates jq openjdk-21-jre-headless)
+if [[ $mode != node ]]; then
+  packages+=(caddy php8.4-fpm php8.4-cli php8.4-intl php8.4-mbstring php8.4-zip php8.4-sqlite3 php8.4-xml php8.4-curl php8.4-gd php8.4-bcmath)
+fi
+apt-get install -y --no-install-recommends "${packages[@]}"
 # Luanti's Debian package provides the server binary and its example system unit.
 # Install on demand separately so that its global instance cannot claim game ports.
 if ! dpkg-query -W -f='${Status}' luanti-server 2>/dev/null | grep -q 'ok installed'; then
   systemctl mask luanti-server.service minetest-server.service
   apt-get install -y --no-install-recommends luanti-server
 fi
-if [[ -z $game_ip ]]; then
-  if [[ $mode == local ]]; then game_ip=127.0.0.1
-  else game_ip=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<NF;i++) if ($i=="src") print $(i+1)}' | head -1); fi
+if [[ $mode != node ]]; then
+  if [[ -z $game_ip ]]; then
+    if [[ $mode == local ]]; then game_ip=127.0.0.1
+    else game_ip=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<NF;i++) if ($i=="src") print $(i+1)}' | head -1); fi
+  fi
+  php -r 'exit(filter_var($argv[1], FILTER_VALIDATE_IP) ? 0 : 1);' "$game_ip" || fail "Pass a valid local --game-ip."
+  php -r 'exit(filter_var($argv[1], FILTER_VALIDATE_EMAIL) ? 0 : 1);' "$email" || fail "Invalid administrator email."
 fi
-php -r 'exit(filter_var($argv[1], FILTER_VALIDATE_IP) ? 0 : 1);' "$game_ip" || fail "Pass a valid local --game-ip."
-php -r 'exit(filter_var($argv[1], FILTER_VALIDATE_EMAIL) ? 0 : 1);' "$email" || fail "Invalid administrator email."
 
 make_account() {
   if ! id "$1" >/dev/null 2>&1; then useradd --system --user-group --no-create-home --shell /usr/sbin/nologin "$1"; fi
@@ -97,7 +104,28 @@ UNIT
   systemctl daemon-reload
   systemctl enable --now "$mountunit"
 fi
-quotaon -pu "$data" | grep -q 'is on' || fail "User quotas must be enabled on $data."
+[[ $(LC_ALL=C quotaon -pu "$data" || true) == *" is on" ]] || fail "User quotas must be enabled on $data."
+
+if [[ $mode == node ]]; then
+  jq -e '(.Token | type=="string" and length>=32) and (.TokenID | type=="string" and length>0)' "$node_config" >/dev/null || fail "Invalid native gateway configuration."
+  install -m0640 -o root -g helium-node "$node_config" /etc/helium-node/config.json
+  if jq -e '.BehindProxy == true' "$node_config" >/dev/null; then
+    echo "The gateway will listen behind your configured HTTPS reverse proxy."
+  fi
+  systemctl daemon-reload
+  systemctl enable --now helium-node
+  systemctl restart helium-agent helium-node
+  # Wait for the local control socket and both service units.
+  for attempt in {1..20}; do
+    if [[ -S /run/helium-agent/control.sock ]] && systemctl is-active --quiet helium-node; then break; fi
+    sleep 1
+  done
+  systemctl is-active --quiet helium-agent helium-node
+  test -S /run/helium-agent/control.sock
+  touch "$state/complete"
+  echo "Helium native node installed."
+  exit 0
+fi
 
 install -d -m0755 "$app"
 if [[ ! -f $state/copied ]]; then
@@ -118,14 +146,13 @@ APP_NAME="Helium Panel"
 APP_ENV=production
 APP_DEBUG=false
 APP_INSTALLED=true
-PANEL_UPDATE_LOCKED=true
 PANEL_DASHBOARD_UPDATE_ENABLED=false
 APP_URL=$url
 APP_KEY=base64:$app_key
 DB_CONNECTION=sqlite
 DB_DATABASE=$persist/database.sqlite
 SESSION_DRIVER=database
-CACHE_STORE=database
+CACHE_STORE=file
 QUEUE_CONNECTION=database
 MAIL_MAILER=log
 ENV

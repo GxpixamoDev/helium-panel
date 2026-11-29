@@ -1,3 +1,9 @@
+# Helium Panel
+
+Helium runs the Pelican Panel UI with an independent Go gateway and systemd supervisor. The native Linux installer, game profiles, Panel source and original license are included in this repository.
+
+[Install Helium from your GitHub fork](deployment/helium/README.md) · [Native compatibility](documentation/COMPATIBILITY_MATRIX.md)
+
 <img width="20%" src="https://raw.githubusercontent.com/pelican/panel/main/public/pelican.svg" alt="logo">
 
 # Pelican Panel

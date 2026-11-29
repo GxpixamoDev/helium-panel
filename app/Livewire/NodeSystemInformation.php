@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Enums\TablerIcon;
 use App\Models\Node;
-use App\Services\Helpers\SoftwareVersionService;
 use Filament\Support\Enums\IconSize;
 use Filament\Tables\View\Components\Columns\IconColumnComponent\IconComponent;
 use Illuminate\View\ComponentAttributeBag;
@@ -18,7 +17,7 @@ class NodeSystemInformation extends Component
     #[Locked]
     public Node $node;
 
-    public function render(SoftwareVersionService $versionService): string
+    public function render(): string
     {
         $systemInformation = $this->node->systemInformation();
         $exception = $systemInformation['exception'] ?? null;
@@ -30,11 +29,11 @@ class NodeSystemInformation extends Component
             $this->js('console.error(' . json_encode((string) $exception, $flags) . ');');
         }
 
-        $incompatible = !$exception && $version && !$versionService->isCompatibleWings($version);
+        $incompatible = !$exception && $version && version_compare($version, config('panel.native_agent_version'), '<');
 
         $tooltip = match (true) {
             (bool) $exception => 'Error connecting to node! Check browser console for details.',
-            $incompatible => $version . ' · ' . trans('admin/node.requires_wings', ['min' => config('panel.wings.min_version')]),
+            $incompatible => $version . ' · ' . trans('admin/node.requires_native_agent', ['min' => config('panel.native_agent_version')]),
             default => (string) $version,
         };
         $tooltip = json_encode($tooltip, $flags);

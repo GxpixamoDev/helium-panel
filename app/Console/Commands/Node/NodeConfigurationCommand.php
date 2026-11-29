@@ -9,7 +9,7 @@ class NodeConfigurationCommand extends Command
 {
     protected $signature = 'p:node:configuration
                             {node : The ID or UUID of the node to return the configuration for.}
-                            {--format=yaml : The output format. Options are "yaml" and "json".}';
+                            {--format=json : The output format. Options are "yaml" and "json".}';
 
     protected $description = 'Displays the configuration for the specified node.';
 
@@ -32,9 +32,9 @@ class NodeConfigurationCommand extends Command
         }
 
         if ($format === 'json') {
-            $this->output->write($node->getJsonConfiguration(true));
+            $this->output->write(json_encode($node->getNativeConfiguration(false), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         } else {
-            $this->output->write($node->getYamlConfiguration());
+            $this->output->write(\Symfony\Component\Yaml\Yaml::dump($node->getNativeConfiguration(false)));
         }
 
         $this->output->newLine();

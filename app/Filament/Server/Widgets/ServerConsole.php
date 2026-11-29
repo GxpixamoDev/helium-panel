@@ -132,9 +132,9 @@ class ServerConsole extends Widget
             ->body(trans('server/console.websocket_error.body'))
             ->actions(fn () => user()->can('update', $this->server->node) ? [
                 Action::make('exclude_troubleshooting')
-                    ->label('Open troubleshooting guide')
+                    ->label('Open node settings')
                     ->color('gray')
-                    ->url('https://pelican.dev/docs/troubleshooting/#wings-connection-issues', true),
+                    ->url(\App\Filament\Admin\Resources\Nodes\NodeResource::getUrl('edit', ['record' => $this->server->node], panel: 'admin'), true),
             ] : [])
             ->danger()
             ->send();

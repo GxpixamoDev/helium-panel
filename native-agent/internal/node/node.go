@@ -23,6 +23,8 @@ import (
 	"time"
 )
 
+const Version = "0.7.0"
+
 const image = "helium/java-fixture:1"
 
 var uuid = regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -161,13 +163,20 @@ func (n *Node) desired(ctx context.Context, id string) (settings, error) {
 		fixture := v.Container.Image == image && v.Invocation == "java Fixture" && v.Skip
 		vanilla := v.Container.Image == egg.Image && v.Invocation == egg.Startup && !v.Skip
 		custom := false
-		if !fixture && !vanilla && v.Skip {
+		if !fixture && !vanilla {
 			var profiles map[string]string
 			if err := call(ctx, n.local, "GET", "http://local/managed/profiles", "", nil, &profiles); err != nil {
 				return d, err
 			}
 			startup, ok := profiles[v.Container.Image]
 			custom = ok && startup == v.Invocation
+			if custom && !v.Skip {
+				var script egg.Script
+				if err := n.remote(ctx, "GET", id, "/install", nil, &script); err != nil {
+					return d, err
+				}
+				custom = strings.TrimSpace(script.Script) == ""
+			}
 		}
 		if v.ID != id || len(v.Mounts) != 0 || (!fixture && !vanilla && !custom) {
 			return d, failure{422, "unsupported native runtime, startup, installation mode or mounts"}
@@ -305,7 +314,7 @@ func (n *Node) Handler() http.Handler {
 	mux := http.NewServeMux()
 	route := func(pattern string, h endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("User-Agent", "Helium Native/0.5.0 (id:"+n.cfg.TokenID+")")
+			w.Header().Set("User-Agent", "Helium Native/"+Version+" (id:"+n.cfg.TokenID+")")
 			if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+n.cfg.Token)) != 1 {
 				http.Error(w, "unauthorized", 401)
 				return
@@ -342,7 +351,7 @@ func (n *Node) Handler() http.Handler {
 	n.backupRoutes(mux, route)
 	route("GET /api/system", func(r *http.Request) (any, error) {
 		b, _ := os.ReadFile("/proc/sys/kernel/osrelease")
-		return obj{"architecture": runtime.GOARCH, "os": "linux", "cpu_count": runtime.NumCPU(), "kernel_version": strings.TrimSpace(string(b)), "version": "0.5.0"}, nil
+		return obj{"architecture": runtime.GOARCH, "os": "linux", "cpu_count": runtime.NumCPU(), "kernel_version": strings.TrimSpace(string(b)), "version": Version}, nil
 	})
 	route("GET /api/servers", func(r *http.Request) (any, error) {
 		var ids []string
@@ -465,6 +474,10 @@ func (d settings) launch() egg.Launch {
 	return egg.Launch{Jar: jar, Port: d.Settings.Allocations.Default.Port}
 }
 func (n *Node) install(ctx context.Context, id string, d settings, reinstall, start bool) error {
+	if !d.Settings.Suspended && d.Settings.Container.Image != egg.Image && reinstall {
+		// The gateway already checked the preinstalled profile and its installation mode.
+		return n.remote(ctx, "POST", id, "/install", obj{"successful": true, "reinstall": true}, nil)
+	}
 	if d.Settings.Container.Image != egg.Image || d.Settings.Suspended {
 		return failure{409, "installation unavailable"}
 	}
