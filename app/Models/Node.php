@@ -462,6 +462,28 @@ class Node extends Model implements Validatable
         return $value === null || $value === '' || $value === [];
     }
 
+    /** @return array<string, mixed> */
+    public function getNativeConfiguration(bool $redacted = true): array
+    {
+        $config = $this->getConfiguration($redacted);
+        $proxy = $this->behind_proxy && $this->scheme === 'https';
+        $local = $this->scheme === 'http' && in_array($this->fqdn, ['localhost', '127.0.0.1', '127.0.0.2'], true);
+        $host = $proxy ? '127.0.0.1' : ($local ? $this->fqdn : '0.0.0.0');
+
+        return [
+            'Listen' => $host . ':' . $this->daemon_listen,
+            'Panel' => $config['remote'],
+            'Issuer' => $config['remote'],
+            'Audience' => $this->getConnectionAddress(),
+            'TokenID' => $config['token_id'],
+            'Token' => $config['token'],
+            'BehindProxy' => $proxy,
+            'LocalTest' => $local,
+            'Cert' => !$local && !$proxy ? $config['api']['ssl']['cert'] : '',
+            'Key' => !$local && !$proxy ? $config['api']['ssl']['key'] : '',
+        ];
+    }
+
     /**
      * Returns the configuration in Yaml format.
      */

@@ -24,6 +24,7 @@ use App\Repositories\Daemon\DaemonFileRepository;
 use App\Services\Nodes\NodeJWTService;
 use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Attributes\Group;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -71,10 +72,14 @@ class FileController extends ClientApiController
      */
     public function contents(GetFileContentsRequest $request, Server $server): Response
     {
-        $response = $this->fileRepository->setServer($server)->getContent(
-            $request->get('file'),
-            config('panel.files.max_edit_size')
-        );
+        try {
+            $response = $this->fileRepository->setServer($server)->getContent(
+                $request->get('file'),
+                config('panel.files.max_edit_size')
+            );
+        } catch (FileNotFoundException) {
+            abort(404);
+        }
 
         Activity::event('server:file.read')
             ->property('file', $request->get('file'))

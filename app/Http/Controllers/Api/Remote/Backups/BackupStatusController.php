@@ -48,6 +48,14 @@ class BackupStatusController extends Controller
         $server = $model->server;
         throw_if($server->node_id !== $node->id, new HttpForbiddenException('Requesting node does not have permission to access this server.'));
 
+        // A node can lose the HTTP acknowledgement after the database commit.
+        // Accept a repeated terminal result only when it matches the stored backup.
+        if ($model->completed_at && $model->is_successful === $request->boolean('successful')
+            && (!$model->is_successful || ($model->checksum === $request->input('checksum_type') . ':' . $request->input('checksum')
+                && (int) $model->bytes === (int) $request->input('size')))) {
+            return new JsonResponse([], JsonResponse::HTTP_NO_CONTENT);
+        }
+
         throw_if($model->is_successful, new BadRequestHttpException('Cannot update the status of a backup that is already marked as completed.'));
 
         $action = $request->boolean('successful') ? 'server:backup.complete' : 'server:backup.fail';

@@ -1,0 +1,23 @@
+meta:
+  version: PLCN_v3
+name: Luanti
+author: helium@example.org
+uuid: 591145c7-2dfb-44a2-9d8e-f578144901bf
+description: 'Native Luanti with Minetest Game. Select Skip installation script when creating a server.'
+tags: [luanti]
+docker_images:
+  Native Luanti 5: 'helium/luanti:5'
+startup_commands:
+  Default: 'luantiserver --gameid minetest --port {{SERVER_PORT}}'
+config:
+  files: {}
+  startup:
+    done: 'listening on'
+  logs: {}
+  stop: '/shutdown'
+scripts:
+  installation:
+    script: ''
+    container: ''
+    entrypoint: ''
+variables: []

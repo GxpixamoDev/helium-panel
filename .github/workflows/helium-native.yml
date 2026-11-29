@@ -1,0 +1,47 @@
+name: Helium native release
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: helium-release-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: native-agent/go.mod
+          cache-dependency-path: native-agent/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, gd, intl, mbstring, pdo_sqlite, xml, zip
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+      - run: npm install --global yarn@1.22.22 --force && yarn install --frozen-lockfile && yarn build
+      - run: cd native-agent && go test -race ./... && go vet ./...
+      - run: bash deployment/helium/build-release.sh "$RUNNER_TEMP/release"
+      - name: Publish the build for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="helium-${GITHUB_SHA}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$RUNNER_TEMP/release/"* --clobber
+          else
+            gh release create "$tag" "$RUNNER_TEMP/release/"* --target "$GITHUB_SHA" --title "Helium ${GITHUB_SHA::12}" --notes "Native Debian 13 amd64 installer bundle."
+          fi
