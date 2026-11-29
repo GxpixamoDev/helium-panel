@@ -1,0 +1,33 @@
+# Native compatibility matrix
+
+All native profiles are unverified. Importing an Egg proves that Panel recognizes its format. Executability depends on the selected runtime image, installer image and entrypoint, script, startup command, parser rules, allocations and host architecture. Record results per Egg revision and image selection.
+
+## Egg fields and node capabilities
+
+| Surface | Evidence in current source | Proposed handling and acceptance test |
+|---|---|---|
+| Metadata and variables | EggImporterService reads JSON/YAML and upgrades PTDL_v1/v2 and PLCN_v1/v2 to PLCN_v3. EnvironmentService and VariableValidatorService prepare per-server values. | Keep Panel import, inheritance, validation and visibility rules. Compare normalized data from legacy and current fixtures, including defaults and user overrides. |
+| Runtime selection | ServerConfigurationStructureService emits container.image. Egg definitions may offer several images for the same server. | Resolve an explicit image reference to a versioned profile with architecture, executable, libraries and environment. Reject unknown mappings before allocating or starting a workload. Test every selectable version separately. |
+| Installation | ServerInstallController returns container_image, entrypoint and script independently of the runtime. | Map separately to a read-only tool environment. Supply a private writable /mnt/server. Deny host package installation and privileged scripts. Exercise failure, cancellation, retry and skip_scripts. |
+| Invocation and stop | Server startup may contain placeholders or shell syntax. EggConfigurationService distinguishes console stop commands from signals and normalizes readiness markers. | Build argv from a validated profile; pass values as data. Require explicit support for shell-dependent startup behavior inside isolation. Test spaces in arguments, ready markers, shutdown timeouts and forced termination. |
+| Configuration changes | Panel rewrites server/env placeholders and passes config placeholders through. Wings parser supports text, JSON, YAML, properties, INI, XML and TOML. | Compare file contents and typed values for each parser, including conditional matches and missing files. Map config.docker.interface only where the native network has equivalent semantics. |
+| Allocations and network | Payload includes default IP/port, IP-to-port mappings and force_outgoing_ip. Node config can supply Docker network/interface options. | Enforce assigned addresses and protocols in an isolated network namespace. Test overlapping ports on different nodes, secondary ports, UDP, egress source and attempts to bind another tenant's port. |
+| Files, mounts and labels | Payload can carry source/target/read_only mounts, labels and a file denylist. | Validate mount sources against node policy, isolate targets and enforce read-only semantics for the workload. Apply the file API denylist separately. Inventory label consumers before accepting an Egg that requires them. |
+| Limits and telemetry | Build includes memory_limit, swap, cpu_limit, threads, io_weight, disk_space and oom_killer. Panel normalizes memory/disk units. | Map to cgroup v2 memory, CPU, cpuset, I/O and pids controls. Test special values, OOM and descendant accounting. Use a quota-capable filesystem and verify disk-full behavior. Measure per-namespace network counters. |
+| Node administration | Node configuration, NodeResource, NodeAutoDeployService, NodeVersionsCheck and PruneImagesCommand expose Wings/Docker concepts. | Keep existing Wings behavior. Native nodes need truthful version/health reporting, native bootstrap and capability-aware maintenance actions. A Docker prune request has no native equivalent without separate runtime cache semantics. |
+| Packaging | Panel ships Dockerfiles, compose variants and native PHP installation steps. | Deploy Laravel on ordinary PHP infrastructure and package the native agent separately. Upstream development/deployment examples can remain available. |
+
+## Candidate certification order
+
+| Workload | First profile to evaluate | Required evidence before claiming support |
+|---|---|---|
+| Small Java fixture | Fixed local JDK, prebuilt jar, no installer | Repeated start, stdin/streaming output, graceful stop, bounded restart, cgroup accounting and agent restart with two dedicated identities |
+| Minecraft Java | Vanilla fixture, one selected Java major | The fixture offers Java 8/11/16/17/21, uses an Alpine ash installer with curl/jq, sets ports in server.properties, detects a log marker and sends stop. Certify one exact Egg/JDK/game combination through install, join, stop, save and restore. |
+| Minecraft Bedrock | Architecture-specific native binary | Installer dependencies, UDP allocation, readiness, player connect and world persistence |
+| SteamCMD and Source-engine games | SteamCMD plus per-title libraries | Anonymous or authenticated installation as required, update, multi-port allocation and map persistence. Test one title per record. |
+| Rust and ARK | Dedicated per-title SteamCMD profiles | Verify memory, download/storage footprint, long startup, query ports and save-on-stop independently for each title |
+| Terraria | Specific release and loader | Verify runtime ABI, world creation, console input and save/reload |
+| Discord bots | Versioned language runtime and dependency tools | Verify outbound access, reconnect, redaction of secrets and process lifecycle for a named Egg |
+| Other applications or custom images | Unmapped until profiled | Return the offending image, entrypoint or unsupported rule in the provisioning error. Do not select a guessed executable. |
+
+Use [the Vanilla fixture](../tests/_fixtures/egg-vanilla-minecraft.yaml) and [BungeeCord fixture](../tests/_fixtures/egg-bungeecord.yaml) for initial parsing comparisons. For each promotion, record the Egg hash, resolved artifact versions, architecture, kernel, agent build, installer outcome, runtime tests and isolation results.
