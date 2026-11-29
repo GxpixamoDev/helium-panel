@@ -1,6 +1,6 @@
 # Native compatibility matrix
 
-All native profiles are unverified. Importing an Egg proves that Panel recognizes its format. Executability depends on the selected runtime image, installer image and entrypoint, script, startup command, parser rules, allocations and host architecture. Record results per Egg revision and image selection.
+The preinstalled Java fixture has passed native supervisor and Panel integration tests on Debian 13 x86-64 with OpenJDK 21.0.13.1 and systemd 257.13. The verified path covers admin creation, console and power permissions, status and resource updates, and deletion. The game and installer profiles below await runtime testing. Importing an Egg proves that Panel recognizes its format. Executability depends on the selected runtime image, installer image and entrypoint, script, startup command, parser rules, allocations and host architecture. Record results per Egg revision and image selection.
 
 ## Egg fields and node capabilities
 
