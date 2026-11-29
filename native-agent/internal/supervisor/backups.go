@@ -33,6 +33,7 @@ type backupRequest struct {
 type backupJob struct {
 	UUID, Attempt, Operation, State, Checksum string
 	Size                                      int64
+	StagedDevice, StagedInode                 uint64
 }
 
 func archiveDir(id string) string { return filepath.Join(bindings, "backups", id) }
@@ -160,6 +161,15 @@ func (s *Server) restoreArchive(ctx context.Context, r backupRequest, j *backupJ
 	cmd := s.tenantCommand(ctx, stage, "/usr/local/bin/helium-agent", "archive-worker", "extract", "")
 	cmd.Stdin = archive
 	if e = cmd.Run(); e != nil {
+		return e
+	}
+	st, e := os.Lstat(stage)
+	if e != nil {
+		return e
+	}
+	stat := st.Sys().(*syscall.Stat_t)
+	j.StagedDevice, j.StagedInode = uint64(stat.Dev), stat.Ino
+	if e = atomicJSON(jobPath(s.ID), j); e != nil {
 		return e
 	}
 	return unix.Renameat2(unix.AT_FDCWD, stage, unix.AT_FDCWD, data, unix.RENAME_EXCHANGE)
@@ -328,6 +338,16 @@ func (s *Server) recoverBackup() error {
 		}
 	}
 	j.State = "failed"
+	if j.Operation == "restore" && j.StagedInode != 0 {
+		st, e := os.Lstat(filepath.Join(dataDir, s.ID))
+		if e != nil {
+			return e
+		}
+		stat := st.Sys().(*syscall.Stat_t)
+		if uint64(stat.Dev) == j.StagedDevice && stat.Ino == j.StagedInode {
+			j.State = "succeeded"
+		}
+	}
 	if j.Operation == "create" {
 		f, e := os.Open(filepath.Join(archiveDir(s.ID), j.UUID+".tar.gz"))
 		if e == nil {

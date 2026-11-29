@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 022
 bundle=$1 mode=$2 domain=$3 email=$4 password_file=$5 game_ip=$6 slots=$7 data_gib=$8
 node_config=${9:-}
 revision=$(cat "$bundle/revision")
@@ -122,6 +123,7 @@ if [[ $mode == node ]]; then
   done
   systemctl is-active --quiet helium-agent helium-node
   test -S /run/helium-agent/control.sock
+  python3 "$bundle/panel/deployment/helium/check-node.py" --local-only
   touch "$state/complete"
   echo "Helium native node installed."
   exit 0
@@ -206,6 +208,7 @@ systemctl reload php8.4-fpm caddy
 systemctl enable --now helium-node helium-queue helium-schedule.timer
 systemctl restart helium-agent helium-node helium-queue
 for unit in helium-agent helium-node helium-queue helium-schedule.timer; do systemctl is-active --quiet "$unit"; done
-curl --fail --silent --show-error --retry 8 --retry-all-errors --max-time 15 "$url/login" -o /dev/null
+curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-max-time 90 --max-time 15 "$url/login" -o /dev/null
+python3 deployment/helium/check-node.py
 touch "$state/complete"
 printf 'Helium Panel is ready at %s (administrator %s).\n' "$url" "$email"

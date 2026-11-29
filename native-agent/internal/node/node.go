@@ -40,6 +40,7 @@ type sample struct {
 	percent float64
 }
 type Node struct {
+	Reload        chan struct{}
 	cfg           Config
 	local, panel  *http.Client
 	connections   chan struct{}
@@ -76,7 +77,7 @@ func New(c Config) (*Node, error) {
 		return (&net.Dialer{}).DialContext(ctx, "unix", "/run/helium-agent/control.sock")
 	}}
 	return &Node{
-		cfg: c, usedTransfers: make(map[string]int64), connections: make(chan struct{}, 128), boot: time.Now().Unix(),
+		Reload: make(chan struct{}, 1), cfg: c, usedTransfers: make(map[string]int64), connections: make(chan struct{}, 128), boot: time.Now().Unix(),
 		samples: make(map[string]sample), denied: make(map[string]int64), status: make(map[string]string),
 		local: &http.Client{Timeout: 25 * time.Second, Transport: localTransport},
 		panel: &http.Client{
@@ -308,6 +309,8 @@ func (n *Node) Monitor(ctx context.Context) {
 	}
 }
 
+type reloadReply struct{}
+
 type endpoint func(*http.Request) (any, error)
 
 func (n *Node) Handler() http.Handler {
@@ -341,6 +344,15 @@ func (n *Node) Handler() http.Handler {
 				json.NewEncoder(w).Encode(obj{"error": http.StatusText(status)})
 				return
 			}
+			if _, ok := out.(reloadReply); ok {
+				w.WriteHeader(204)
+				http.NewResponseController(w).Flush()
+				select {
+				case n.Reload <- struct{}{}:
+				default:
+				}
+				return
+			}
 			if out == nil {
 				w.WriteHeader(204)
 				return
@@ -349,6 +361,22 @@ func (n *Node) Handler() http.Handler {
 		})
 	}
 	n.backupRoutes(mux, route)
+	route("POST /api/update", func(r *http.Request) (any, error) {
+		var next Config
+		if e := decode(r, &next); e != nil {
+			return nil, e
+		}
+		if next.Audience != n.cfg.Audience || next.Issuer != n.cfg.Issuer {
+			return nil, failure{409, "apply changed public addresses on the node"}
+		}
+		if next.TokenID == n.cfg.TokenID && next.Token == n.cfg.Token {
+			return nil, nil
+		}
+		if e := call(r.Context(), n.local, "PUT", "http://local/managed/credentials", "", obj{"PreviousID": n.cfg.TokenID, "TokenID": next.TokenID, "Token": next.Token}, nil); e != nil {
+			return nil, e
+		}
+		return reloadReply{}, nil
+	})
 	route("GET /api/system", func(r *http.Request) (any, error) {
 		b, _ := os.ReadFile("/proc/sys/kernel/osrelease")
 		return obj{"architecture": runtime.GOARCH, "os": "linux", "cpu_count": runtime.NumCPU(), "kernel_version": strings.TrimSpace(string(b)), "version": Version}, nil

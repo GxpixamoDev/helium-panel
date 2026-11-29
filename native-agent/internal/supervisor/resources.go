@@ -90,11 +90,11 @@ func (s *Server) reconcile(ctx context.Context, old, next assignment) error {
 		return e
 	}
 	if e := s.removePorts(ctx, old.Ports, next.Ports); e != nil {
-		return e
+		return errors.Join(e, s.ensureNetwork(ctx, old.Ports), s.removePorts(ctx, next.Ports, old.Ports), s.applyBuild(ctx, next.build, old.build))
 	}
 	if len(next.Ports) == 0 && len(old.Ports) > 0 {
 		if e := stopUnit(ctx, s.anchor()); e != nil {
-			return e
+			return errors.Join(e, s.ensureNetwork(ctx, old.Ports), s.applyBuild(ctx, next.build, old.build))
 		}
 	}
 	return nil

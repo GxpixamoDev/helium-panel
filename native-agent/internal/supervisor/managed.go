@@ -144,6 +144,7 @@ func ManagedHandler(static Registry) (http.Handler, error) {
 	}
 	inner := http.NewServeMux()
 	m.backupRoutes(inner)
+	inner.HandleFunc("PUT /credentials", rotateCredentials)
 	inner.Handle("/", m.active.Handler())
 	inner.HandleFunc("GET /profiles", func(w http.ResponseWriter, r *http.Request) {
 		labels := map[string]string{}
@@ -382,7 +383,7 @@ func ManagedHandler(static Registry) (http.Handler, error) {
 	mux.Handle("/managed/", http.StripPrefix("/managed", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, pattern := inner.Handler(r)
 		switch pattern {
-		case "DELETE /servers/{id}", "POST /servers/{id}", "PUT /servers/{id}":
+		case "PUT /credentials", "DELETE /servers/{id}", "POST /servers/{id}", "PUT /servers/{id}":
 			m.mu.Lock()
 			defer m.mu.Unlock()
 		default:

@@ -56,6 +56,12 @@ async function read(page,name) {
 async function run(browser) {
   const owner = await login(browser,"admin@fixture.test");
   await write(owner,file,files.original);
+  await good(await api(owner,"POST","files/copy",{location:file}));
+  const copy=file.replace(/\.txt$/," copy.txt");
+  await good(await api(owner,"PUT","files/rename",{root:"/",files:[{from:copy,to:"copied-"+file}]}));
+  await good(await api(owner,"POST","files/chmod",{root:"/",files:[{file:"copied-"+file,mode:"0600"}]}));
+  assert.equal(await read(owner,"copied-"+file),files.original);
+  console.log("Panel copy, rename and chmod passed");
   await write(owner,file+".skip","excluded");
   const view = origin+"/server/"+java.slice(0,8)+"/backups";
   await owner.goto(view,{waitUntil:"domcontentloaded"});

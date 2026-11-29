@@ -22,7 +22,7 @@ class DaemonSystemRepository extends DaemonRepository
             ->get('/api/system')
             ->throwIf(function ($result) {
                 $this->enforceValidNodeToken($result);
-                throw_unless($result->collect()->has(['architecture', 'cpu_count', 'kernel_version', 'os', 'version']), new ConnectionException($result->effectiveUri()->__toString() . ' is not Pelican Wings !'));
+                throw_unless($result->collect()->has(['architecture', 'cpu_count', 'kernel_version', 'os', 'version']), new ConnectionException($result->effectiveUri()->__toString() . ' returned invalid native system information.'));
 
                 return true;
             })->json();
@@ -54,6 +54,6 @@ class DaemonSystemRepository extends DaemonRepository
      */
     public function update(Node $node): Response
     {
-        return $this->getHttpClient()->post('/api/update', $node->getConfiguration());
+        return $this->getHttpClient()->post('/api/update', $node->getNativeConfiguration(false));
     }
 }

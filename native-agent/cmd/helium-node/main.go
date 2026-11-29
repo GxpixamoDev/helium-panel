@@ -32,7 +32,16 @@ func main() {
 	defer cancel()
 	s := http.Server{Addr: c.Listen, Handler: n.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
 	go n.Monitor(ctx)
-	go func() { <-ctx.Done(); s.Close() }()
+	go func() {
+		select {
+		case <-ctx.Done():
+			s.Close()
+		case <-n.Reload:
+			// The acknowledgement was flushed. systemd restarts the gateway
+			// with the new credentials and terminates every old WebSocket.
+			os.Exit(75)
+		}
+	}()
 	if c.Cert != "" {
 		e = s.ListenAndServeTLS(c.Cert, c.Key)
 	} else {

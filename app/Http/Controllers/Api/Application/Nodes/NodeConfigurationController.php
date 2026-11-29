@@ -20,6 +20,6 @@ class NodeConfigurationController extends ApplicationApiController
      */
     public function __invoke(GetNodeRequest $request, Node $node): JsonResponse
     {
-        return new JsonResponse($node->getConfiguration());
+        return new JsonResponse($node->getNativeConfiguration(false));
     }
 }
