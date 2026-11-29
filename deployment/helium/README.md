@@ -2,6 +2,14 @@
 
 Publish the repository containing the root `install.sh`, `artisan` and `native-agent/` to your public GitHub account. These instructions assume your branch is named `main`. The installer uses the selected commit for both the Panel and the agent.
 
+If you created an empty GitHub repository and this checkout has only the Pelican `upstream` remote, run these commands from the directory containing `install.sh`:
+
+```bash
+repo='YOUR-GITHUB-NAME/YOUR-REPOSITORY'
+git remote add origin "https://github.com/$repo.git"
+git push -u origin main
+```
+
 ## Install on a server
 
 Use a dedicated Debian 13 x86-64 system with systemd, cgroups v2, root access and curl. Point the Panel hostname at the server. Allow inbound TCP 80 and 443 for the Panel and certificate issuance, TCP 8443 for the native gateway and its WebSockets, and the game ports you assign. The initial allocations are 25565 through 25568. Games can use TCP and UDP. Choose a machine with enough RAM for the Panel, operating system and the games you plan to run.

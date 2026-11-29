@@ -7,6 +7,8 @@ The preinstalled Java fixture has passed native supervisor and Panel integration
 | Feature | Tested result |
 |---|---|
 | Deployment | A clean Debian 13 x86-64 host installed the release, served its compiled assets, accepted the initial administrator login and listed the native node. A second run resolved the branch and downloaded its checked release from a local GitHub-compatible HTTPS mirror. The game world and rotated node credential survived the repeat install. |
+| Source installation and HTTPS | A separate Debian VM built a pinned source checkout with Go, Java, Composer and Yarn. A browser signed in over HTTPS, authenticated to the native WebSocket, received live Luanti stats and stopped the game. The lab trusted a private CA for its test hostname. |
+| Cold boot and integrity | After reboot, systemd mounted the quota-enabled game volume and started the Panel services. The existing Luanti world served a game handshake after a start request. A damaged archive failed checksum validation while the installed Panel stayed available. |
 | Runtime and network | A Linux-package Luanti server created a world and answered a protocol handshake outside its private namespace. An additional allocation carried both TCP and UDP test traffic. |
 | Multiple nodes | One Pelican instance managed Luanti on two independent Debian VMs using the same game port. Each node rejected the other credential and foreign server UUID. |
 | Resource edits | The active Java service received a new CPU quota, memory ceiling and I/O weight. A tenant write above the disk quota failed in the kernel. |
