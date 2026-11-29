@@ -5,7 +5,6 @@ namespace App\Console;
 use App\Console\Commands\Egg\CheckEggUpdatesCommand;
 use App\Console\Commands\Egg\UpdateEggIndexCommand;
 use App\Console\Commands\Maintenance\CleanServiceBackupFilesCommand;
-use App\Console\Commands\Maintenance\PruneImagesCommand;
 use App\Console\Commands\Maintenance\PruneOrphanedBackupsCommand;
 use App\Console\Commands\Schedule\ProcessRunnableCommand;
 use App\Console\Commands\Server\AdvanceTransferBatchesCommand;
@@ -45,7 +44,6 @@ class Kernel extends ConsoleKernel
         $schedule->command(AdvanceTransferBatchesCommand::class)->everyMinute();
 
         $schedule->command(CleanServiceBackupFilesCommand::class)->daily();
-        $schedule->command(PruneImagesCommand::class)->daily();
 
         $schedule->command(CheckEggUpdatesCommand::class)->daily();
         $schedule->command(UpdateEggIndexCommand::class)->daily();

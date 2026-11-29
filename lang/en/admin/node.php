@@ -145,7 +145,7 @@ return [
     'connect_port' => 'Connection Port',
     'connect_port_help' => 'Connections to the native agent use this port. If you are using a reverse proxy this can differ from the listen port. When using Cloudflare proxy you should use 8443.',
     'listen_port' => 'Listening Port',
-    'listen_port_help' => 'Wings will listen on this port.',
+    'listen_port_help' => 'The native gateway listens on this port.',
     'display_name' => 'Display Name',
     'ssl' => 'Communicate over SSL',
     'panel_on_ssl' => 'Your Panel is using a secure SSL connection, so your Daemon must too.',
@@ -206,7 +206,7 @@ return [
     'backups' => 'Backups',
 
     'error_connecting' => 'Error connecting to :node',
-    'error_connecting_description' => 'The configuration could not be automatically updated on Wings, you will need to manually update the configuration file.',
+    'error_connecting_description' => 'The native gateway could not apply this configuration. Check its service log and installed configuration file.',
     'allocation' => 'Allocation',
 
     'diagnostics' => [

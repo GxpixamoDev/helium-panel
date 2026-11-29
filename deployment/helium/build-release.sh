@@ -6,7 +6,7 @@ cd "$root"
 out=${1:?output directory required}
 mkdir -p "$out"
 out=$(realpath "$out")
-stage=$(mktemp -d)
+stage=$(mktemp -d "${TMPDIR:-/var/tmp}/helium-release.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/panel" "$stage/bin" "$stage/native"
 test -f public/build/manifest.json

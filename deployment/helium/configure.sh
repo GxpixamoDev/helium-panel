@@ -63,7 +63,9 @@ done
 install -d /etc/systemd/system/helium-agent.service.d
 install -m0644 "$bundle/native/pelican-pool.conf" /etc/systemd/system/helium-agent.service.d/
 install -m0600 "$bundle/native/profiles/luanti.json" /etc/helium-agent/runtimes.json
-echo '[]' >/etc/helium-agent/servers.json
+if [[ ! -e /etc/helium-agent/servers.json ]]; then
+  (umask 077; echo '[]' >/etc/helium-agent/servers.json)
+fi
 mem=$(awk '/^MemTotal:/ {print int($2/1024)}' /proc/meminfo)
 cpu=$(( $(nproc) * 100 ))
 for i in $(seq 1 "$slots"); do make_account "helium-game$i"; done

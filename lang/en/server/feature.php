@@ -24,17 +24,17 @@ return [
     'java_version' => [
         'heading' => 'Unsupported Java Version',
         'description' => 'This server is currently running an unsupported version of Java and cannot be started.',
-        'submit' => 'Update Docker Image',
+        'submit' => 'Update Runtime Profile',
         'select_version' => 'Please select a supported version from the list below to continue starting the server.',
-        'docker_image' => 'Docker Image',
-        'updated' => 'Docker image updated',
-        'failed' => 'Could not update docker image',
+        'docker_image' => 'Runtime Profile',
+        'updated' => 'Runtime profile updated',
+        'failed' => 'Could not update the runtime profile',
     ],
 
     'pid_limit' => [
         'heading_admin' => 'Memory or process limit reached...',
         'heading_user' => 'Possible resource limit reached...',
-        'description_admin' => '<p>This server has reached the maximum process or memory limit.</p><p class="mt-4">Increasing <code>container_pid_limit</code> in the wings configuration, <code>config.yml</code>, might help resolve this issue.</p><p class="mt-4"><b>Note: Wings must be restarted for the configuration file changes to take effect</b></p>',
+        'description_admin' => '<p>This server has reached its process or memory limit. Check the server resource settings and the process limit configured on the native node.</p>',
         'description_user' => '<p>This server is attempting to use more resources than allocated. Please contact the administrator and give them the error below.</p><p class="mt-4"><code>pthread_create failed, Possibly out of memory or process/resource limits reached</code></p>',
     ],
 
