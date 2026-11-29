@@ -50,11 +50,11 @@ class DaemonFileRepository extends DaemonRepository
      * @throws ConnectionException
      * @throws FileExistsException
      */
-    public function putContent(string $path, string $content): Response
+    public function putContent(string $path, string $content, bool $exclusive = false): Response
     {
         try {
             return $this->getHttpClient()
-                ->withQueryParameters(['file' => $path])
+                ->withQueryParameters($exclusive ? ['file' => $path, 'exclusive' => '1'] : ['file' => $path])
                 ->withBody($content)
                 ->post("/api/servers/{$this->server->uuid}/files/write");
         } catch (RequestException $exception) {

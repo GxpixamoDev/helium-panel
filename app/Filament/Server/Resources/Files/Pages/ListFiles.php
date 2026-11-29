@@ -480,7 +480,7 @@ class ListFiles extends ListRecords
                     ->action(function ($data) {
                         $path = join_paths($this->path, $data['name']);
                         try {
-                            $this->getDaemonFileRepository()->putContent($path, $data['editor'] ?? '');
+                            $this->getDaemonFileRepository()->putContent($path, $data['editor'] ?? '', exclusive: true);
 
                             Activity::event('server:file.write')
                                 ->property('file', $path)

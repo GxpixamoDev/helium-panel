@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Client\Servers;
 
 use App\Enums\NodeJwtScope;
+use App\Enums\SubuserPermission;
 use App\Http\Controllers\Api\Client\ClientApiController;
 use App\Http\Requests\Api\Client\Servers\Files\UploadFileRequest;
 use App\Models\Server;
@@ -48,7 +49,11 @@ class FileUploadController extends ClientApiController
             ->setExpiresAt(CarbonImmutable::now()->addMinutes(15))
             ->setScopes(NodeJwtScope::FileUpload)
             ->setUser($user)
-            ->setClaims(['server_uuid' => $server->uuid])
+            ->setClaims([
+                'server_uuid' => $server->uuid,
+                'can_overwrite' => $user->can(SubuserPermission::FileUpdate, $server),
+                'upload_limit_bytes' => $server->node->upload_size * 1024 * 1024,
+            ])
             ->handle($server->node, $user->id . $server->uuid);
 
         return sprintf(

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Client\Servers;
 
 use App\Data\Api\Client\FileObjectData;
 use App\Enums\NodeJwtScope;
+use App\Enums\SubuserPermission;
+use App\Exceptions\Repository\FileExistsException;
 use App\Facades\Activity;
 use App\Http\Controllers\Api\Client\ClientApiController;
 use App\Http\Requests\Api\Client\Servers\Files\ChmodFilesRequest;
@@ -125,9 +127,15 @@ class FileController extends ClientApiController
      */
     public function write(WriteFileContentRequest $request, Server $server): JsonResponse
     {
-        $this->fileRepository
-            ->setServer($server)
-            ->putContent($request->get('file'), $request->getContent());
+        try {
+            $this->fileRepository->setServer($server)->putContent(
+                $request->get('file'),
+                $request->getContent(),
+                exclusive: !$request->user()->can(SubuserPermission::FileUpdate, $server),
+            );
+        } catch (FileExistsException) {
+            abort(409, 'A file already exists at this path.');
+        }
 
         Activity::event('server:file.write')
             ->property('file', $request->get('file'))

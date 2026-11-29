@@ -21,3 +21,7 @@ Use one active mutating operation per UUID, persist its disposition, and make re
 ## Phase 1 verification boundary
 
 This phase inspected source, host tooling, license notices, route registrations, direct callers, callbacks and Egg fixtures. Runtime tests, security isolation tests and game certification belong to the gates above. [Architecture](ARCHITECTURE.md), [route inventory](WINGS_API_ANALYSIS.md) and [compatibility matrix](COMPATIBILITY_MATRIX.md) record the evidence needed for implementation.
+
+## Native file manager delivery
+
+The existing Files page can browse, create, edit, delete, upload and download on the native Java fixture. The daemon repository can request an exclusive create, and upload tokens include the user's overwrite grant and the node's upload limit. The native-agent repository contains the matching endpoints and the two-server Chromium test in tests/pelican/files.cjs. Archive handling, URL pulls, SFTP and filesystem quotas remain separate items in the file operations milestone.
