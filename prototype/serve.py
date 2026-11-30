@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 FILES = {"/": ROOT / "index.html", "/app.js": ROOT / "app.js",
-         "/style.css": ROOT / "style.css", "/orbit.webp": ROOT / "orbit.webp"}
+         "/style.css": ROOT / "style.css"}
 
 
 class Preview(SimpleHTTPRequestHandler):

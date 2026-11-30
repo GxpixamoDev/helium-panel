@@ -1,274 +1,76 @@
-/* Shared by the account, administration and game-server panels. */
-:root {
-    --he-ink: #19191b;
-    --he-glass: #ffffffe0;
-    --he-edge: #19191b23;
-    --he-ground: #ededee;
-    --he-glow: #fff;
-    --he-shadow: #12121612;
-    --he-ease: cubic-bezier(0.19, 0.76, 0.19, 1);
-}
-.dark {
-    --he-ink: #f3f3f4;
-    --he-glass: #1d1d20e8;
-    --he-edge: #ffffff20;
-    --he-ground: #111113;
-    --he-glow: #343438;
-    --he-shadow: #0004;
-}
+/* Pterodactyl's slate scale, darkest navigation and blue active tabs. */
 body.fi-body {
-    background: radial-gradient(ellipse at 84% 0%, var(--he-glow), transparent 47rem), var(--he-ground);
-    color: var(--he-ink);
-    -webkit-font-smoothing: antialiased;
+    background: #1f2933;
+    color: #e5e8eb;
 }
-.fi-sidebar,
+.fi-topbar,
+.fi-sidebar {
+    background-color: #131a20;
+}
 .fi-topbar {
-    background: var(--he-glass);
-    backdrop-filter: blur(18px) saturate(0);
-    border-color: var(--he-edge);
+    border-bottom: 1px solid #33404c;
+    box-shadow: 0 2px 5px #0003;
 }
+.fi-topbar nav,
 .fi-sidebar-header,
 .fi-sidebar-nav {
-    background: transparent;
+    background-color: transparent;
 }
-.fi-logo,
-.fi-header-heading,
-.fi-simple-header-heading,
-.fi-section-header-heading {
-    letter-spacing: -0.048em;
+.fi-topbar-item-btn,
+.fi-sidebar-item-btn {
+    border-radius: 3px;
 }
-.fi-sidebar-header .fi-logo,
-.fi-topbar .fi-logo {
-    font-weight: 680;
-}
-.fi-sidebar-item-btn,
-.fi-btn,
-.fi-icon-btn,
-.fi-dropdown-list-item,
-.fi-tabs-item {
-    transition:
-        transform 0.24s var(--he-ease),
-        background-color 0.2s,
-        box-shadow 0.24s;
-}
-.fi-sidebar-item-btn:hover {
-    transform: translateX(3px);
-}
-.fi-btn:not(:disabled):hover,
-.fi-icon-btn:not(:disabled):hover {
-    transform: translateY(-2px);
-}
-.fi-btn:not(:disabled):active,
-.fi-icon-btn:not(:disabled):active {
-    transform: scale(0.965);
-}
-.fi-btn {
-    border-radius: 0.72rem;
-}
-.fi-btn.fi-color-primary {
-    background: var(--he-ink);
-    color: var(--he-ground);
-}
-.fi-btn.fi-color-primary .fi-icon {
-    color: inherit;
+.fi-topbar-item.fi-active .fi-topbar-item-btn,
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+    background-color: #33404c;
+    box-shadow: inset 0 -2px #3b82f6;
 }
 .fi-section,
 .fi-ta-ctn,
 .fi-wi-stats-overview-stat,
-.fi-modal-window,
+.fi-simple-main,
 .fi-dropdown-panel,
-.fi-no-notification {
-    background: linear-gradient(142deg, #ffffff0a, transparent 52%), var(--he-glass);
-    border: 1px solid var(--he-edge);
-    border-radius: 1rem;
-    box-shadow:
-        inset 0 1px 0 #ffffff16,
-        0 8px 32px var(--he-shadow);
-}
 .fi-modal-window,
-.fi-dropdown-panel {
-    backdrop-filter: blur(18px);
+.fi-no-notification {
+    background-color: #33404c;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px #0003;
 }
-.fi-ta-row {
-    transition: background-color 0.22s;
+.fi-section-header,
+.fi-ta-header,
+.fi-ta-header-toolbar,
+.fi-ta-header-cell,
+.fi-ta-pagination {
+    background-color: #303d49;
 }
-.fi-ta-header-cell-label,
-.fi-sidebar-group-label {
-    letter-spacing: 0.075em;
-    font-size: 0.7rem;
-    text-transform: uppercase;
+.fi-ta-row:hover {
+    background-color: #3f4d5a;
 }
-.fi-header {
-    isolation: isolate;
-    position: relative;
-    overflow: clip;
-    border-radius: 1.2rem;
-    color: #fafafa;
-    background: #121214;
-    padding: clamp(1.2rem, 3vw, 2.3rem);
-    border: 1px solid #ffffff26;
-    box-shadow:
-        inset 0 1px 0 #ffffff19,
-        0 10px 32px var(--he-shadow);
+.fi-header-heading,
+.fi-simple-header-heading,
+.fi-section-header-heading {
+    color: #f5f7fa;
 }
-.fi-header:before,
-.fi-simple-main:before {
-    content: '';
-    pointer-events: none;
-    background:
-        linear-gradient(90deg, #111113 0%, transparent 80%),
-        url('orbit.webp') center / cover;
-}
-.fi-header:before {
-    position: absolute;
-    inset: 0 0 0 45%;
-    z-index: -1;
-    opacity: 0.72;
-    animation: he-orbit 16s ease-in-out infinite alternate;
-}
-.fi-header-heading {
-    color: #fff;
-}
-.fi-header-subheading {
-    color: #d6d6d8;
-}
-.fi-header .fi-btn:not(.fi-color-primary),
-.fi-header .fi-breadcrumbs {
-    background: var(--he-glass);
-    border-radius: 0.65rem;
-}
-.fi-header .fi-btn.fi-color-primary {
-    background: #f4f4f4;
-    color: #171719;
-}
-.fi-simple-main {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid var(--he-edge);
-    border-radius: 1.4rem;
-    background: var(--he-glass);
-    box-shadow: 0 24px 80px var(--he-shadow);
-}
-.fi-simple-main:before {
-    display: block;
-    height: 7rem;
-    margin: -1rem -1rem 1.4rem;
-    border-radius: 0.8rem;
-    background-position:
-        center,
-        64% 48%;
-}
-@media (min-width: 850px) {
-    .fi-simple-main:has(input[type='password']) {
-        max-width: 53rem;
-        padding: 3rem 3rem 3rem 48%;
-        padding-left: min(46%, 25rem);
-        min-height: 27rem;
-        display: grid;
-        align-content: center;
-    }
-    .fi-simple-main:has(input[type='password']):before {
-        position: absolute;
-        inset: 0 55% 0 0;
-        height: auto;
-        margin: 0;
-        border-radius: 0;
-        background: #151516 url('orbit.webp') center / cover;
-    }
-}
-.fi-page,
-.fi-simple-main {
-    animation: he-arrive 0.55s var(--he-ease) both;
-}
-.fi-wi-widget:nth-child(2),
-.fi-wi-widget:nth-child(3),
-.fi-wi-widget:nth-child(4) {
-    animation: he-arrive 0.55s var(--he-ease) backwards;
-}
-.fi-wi-widget:nth-child(2) {
-    animation-delay: 0.045s;
-}
-.fi-wi-widget:nth-child(3) {
-    animation-delay: 0.09s;
-}
-.fi-wi-widget:nth-child(4) {
-    animation-delay: 0.13s;
-}
-.fi-in-entry img,
-.fi-ta-image,
-.fi-avatar,
-.fi-wi-chart canvas,
-.fi-wi-stats-overview-stat-chart,
-.xterm,
-.monaco-editor {
-    filter: grayscale(1);
-}
-.fi-modal-window:focus-visible,
-.fi-btn:focus-visible,
-.fi-icon-btn:focus-visible,
-.fi-sidebar-item-btn:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-}
-@keyframes he-arrive {
-    from {
-        opacity: 0;
-        transform: translateY(0.55rem);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-@keyframes he-orbit {
-    to {
-        transform: scale(1.06) translateX(-0.5%);
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *:before,
-    *:after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
-}
-/* The document root also covers plug-in charts, syntax highlighting and icons. */
-html:has(body.fi-body) {
-    filter: grayscale(1);
-}
+.fi-btn,
 .fi-input-wrp,
-.fi-tabs,
-.fi-badge {
-    transition:
-        box-shadow 0.22s,
-        border-color 0.22s,
-        background-color 0.22s;
+.fi-tabs {
+    border-radius: 4px;
 }
-.fi-input-wrp:focus-within {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--he-ink) 18%, transparent);
+.fi-simple-main {
+    border-top: 3px solid #3b82f6;
 }
-.fi-section:has(.fi-section-header):hover {
-    border-color: color-mix(in srgb, var(--he-ink) 22%, transparent);
+.fi-input-wrp {
+    background-color: #1f2933;
+}
+:focus-visible {
+    outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
-    .fi-modal-window,
-    .fi-dropdown-panel,
-    .fi-no-notification {
-        animation: he-appear 0.24s var(--he-ease);
-    }
-    @keyframes he-appear {
-        from {
-            opacity: 0;
-            scale: 0.98;
-            translate: 0 4px;
-        }
-        to {
-            opacity: 1;
-            scale: 1;
-            translate: 0 0;
-        }
+    .fi-btn,
+    .fi-topbar-item-btn,
+    .fi-sidebar-item-btn {
+        transition:
+            background-color 150ms,
+            box-shadow 150ms;
     }
 }

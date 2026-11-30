@@ -49,12 +49,16 @@ class FilamentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         FilamentColor::register([
-            'danger' => Color::Neutral,
-            'gray' => Color::Neutral,
-            'info' => Color::Neutral,
-            'primary' => Color::Neutral,
-            'success' => Color::Neutral,
-            'warning' => Color::Neutral,
+            'danger' => Color::Red,
+            'gray' => [
+                50 => '#f5f7fa', 100 => '#e5e8eb', 200 => '#cad1d8', 300 => '#9aa5b1',
+                400 => '#7b8793', 500 => '#606d7b', 600 => '#515f6c', 700 => '#3f4d5a',
+                800 => '#33404c', 900 => '#1f2933', 950 => '#131a20',
+            ],
+            'info' => Color::Blue,
+            'primary' => Color::Blue,
+            'success' => Color::Green,
+            'warning' => Color::Amber,
         ]);
 
         FilamentView::registerRenderHook(

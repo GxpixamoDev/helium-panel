@@ -92,12 +92,10 @@ function spark(card, value, max) {
     canvas.setAttribute('aria-hidden', 'true');
     card.append(canvas);
     const c = canvas.getContext('2d');
-    c.lineWidth = 2;
-    c.strokeStyle = '#eee';
     const count = Math.max(0, Math.min(24, Math.round((24 * value) / max)));
     for (let i = 0; i < 24; i++) {
         const h = 7 + i * 1.4;
-        c.fillStyle = i < count ? '#ccc' : '#555';
+        c.fillStyle = i < count ? '#60a5fa' : '#515f6c';
         c.fillRect(i * 6.6, 44 - h, 3, h);
     }
 }
@@ -113,7 +111,7 @@ function render() {
         ['Sample memory', mem, 'MiB', 512],
         ['VM budget', 512, 'MiB', 512],
     ]) {
-        const card = element('div', undefined, 'metric glass'),
+        const card = element('div', undefined, 'metric'),
             number = element('strong', String(value));
         number.append(element('small', unit));
         card.append(element('label', label), number);
@@ -132,6 +130,7 @@ function render() {
             element('span', s.runtime === 'Luanti' ? '◇' : s.runtime === 'Java fixture' ? '›_' : '▧', 'server-icon'),
             label,
         );
+        tr.className = s.running ? 'running' : 'stopped';
         name.append(action);
         const status = element('td');
         status.append(element('span', s.running ? 'Running' : 'Stopped', 'status' + (s.running ? '' : ' off')));
@@ -236,10 +235,6 @@ dialog.addEventListener('click', (e) => {
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
     }
 });
-for (const icon of document.querySelectorAll('[data-icon]')) {
-    icon.textContent = { overview: '⊞', servers: '▤', activity: '⌁', settings: '⚙', search: '⌕' }[icon.dataset.icon];
-    icon.setAttribute('aria-hidden', 'true');
-}
 function select() {
     const h = location.hash || '#overview';
     for (const a of document.querySelectorAll('nav a')) {
@@ -247,7 +242,6 @@ function select() {
         a.classList.toggle('active', active);
         if (active) {
             a.setAttribute('aria-current', 'location');
-            $('#location').textContent = a.lastChild.textContent;
         } else a.removeAttribute('aria-current');
     }
 }

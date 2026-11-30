@@ -52,6 +52,7 @@ abstract class PanelProvider extends BasePanelProvider
             ->spaUrlExceptions([
                 '*/oauth/redirect/*',
             ])
+            ->darkMode(isForced: true)
             ->databaseNotifications()
             ->brandName(config('app.name', 'Pelican'))
             ->brandLogo(config('app.logo'))
