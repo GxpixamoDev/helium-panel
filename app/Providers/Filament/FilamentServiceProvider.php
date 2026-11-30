@@ -49,12 +49,12 @@ class FilamentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         FilamentColor::register([
-            'danger' => Color::Red,
-            'gray' => Color::Zinc,
-            'info' => Color::Sky,
-            'primary' => Color::Blue,
-            'success' => Color::Green,
-            'warning' => Color::Amber,
+            'danger' => Color::Neutral,
+            'gray' => Color::Neutral,
+            'info' => Color::Neutral,
+            'primary' => Color::Neutral,
+            'success' => Color::Neutral,
+            'warning' => Color::Neutral,
         ]);
 
         FilamentView::registerRenderHook(
@@ -76,6 +76,11 @@ class FilamentServiceProvider extends ServiceProvider
         FilamentView::registerRenderHook(
             PanelsRenderHook::STYLES_BEFORE,
             fn () => Blade::render("@vite(['resources/css/app.css'])")
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::STYLES_AFTER,
+            fn () => view('filament.layouts.workspace-style'),
         );
 
         FilamentView::registerRenderHook(

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Helium · Local workspace</title>
+        <link rel="stylesheet" href="style.css" />
+        <script defer src="app.js"></script>
+    </head>
+    <body>
+        <aside>
+            <a class="brand" href="#overview"><i class="mark" aria-hidden="true"></i>Helium</a>
+            <div class="nav-label">Workspace</div>
+            <nav aria-label="Workspace">
+                <a href="#overview"><i data-icon="overview"></i>Overview</a
+                ><a href="#servers"><i data-icon="servers"></i>Servers</a
+                ><a href="#activity"><i data-icon="activity"></i>Activity</a>
+            </nav>
+            <div class="sidebar-end">
+                <button id="settings"><i data-icon="settings"></i>Settings</button>
+                <div class="identity">
+                    <span>H</span>
+                    <div>Local operator<small>Prototype session</small></div>
+                </div>
+            </div>
+        </aside>
+        <main>
+            <header>
+                <div class="crumb">Workspace <b>/</b> <span id="location">Overview</span></div>
+                <button id="search" class="search"><i data-icon="search"></i> Find server <kbd>/</kbd></button>
+            </header>
+            <section id="overview">
+                <div class="title">
+                    <div>
+                        <p class="eyebrow">Control panel</p>
+                        <h1>Overview</h1>
+                    </div>
+                    <time id="date"></time>
+                </div>
+                <div class="hero">
+                    <img src="orbit.webp" alt="" />
+                    <div class="hero-copy">
+                        <span class="pill"><i class="status-dot"></i> Local prototype</span>
+                        <h2>Local workspace</h2>
+                        <p id="summary"></p>
+                        <a class="hero-link" href="#servers">Manage servers <span>↗</span></a>
+                    </div>
+                </div>
+                <div id="metrics" class="metrics"></div>
+            </section>
+            <section id="servers">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Instances</p>
+                        <h2>Servers</h2>
+                    </div>
+                    <button id="new" class="primary"><span>+</span> New server</button>
+                </div>
+                <div class="glass tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Server</th>
+                                <th>Status</th>
+                                <th>Memory</th>
+                                <th><span class="sr">Manage</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section id="activity">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Workspace log</p>
+                        <h2>Activity</h2>
+                    </div>
+                </div>
+                <ol id="log" class="glass"></ol>
+            </section>
+        </main>
+        <dialog>
+            <div class="dialog-head">
+                <h2 id="dialog-title"></h2>
+                <button id="close" aria-label="Close dialog">×</button>
+            </div>
+            <div id="dialog-body"></div>
+        </dialog>
+        <p id="notice" role="status"></p>
+    </body>
+</html>
