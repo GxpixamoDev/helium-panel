@@ -592,9 +592,19 @@ dialog[open],
     }
     .nav-label,
     .identity,
-    .sidebar-end,
     .title time {
         display: none;
+    }
+    .sidebar-end {
+        margin: 0;
+    }
+    #settings {
+        font-size: 0;
+        padding: 6px;
+        gap: 0;
+    }
+    #settings i {
+        font-size: 16px;
     }
     nav {
         display: flex;
@@ -661,4 +671,8 @@ html.still *:after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+}
+
+html.still {
+    scroll-behavior: auto;
 }

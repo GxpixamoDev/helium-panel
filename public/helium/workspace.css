@@ -235,3 +235,40 @@ body.fi-body {
         scroll-behavior: auto !important;
     }
 }
+/* The document root also covers plug-in charts, syntax highlighting and icons. */
+html:has(body.fi-body) {
+    filter: grayscale(1);
+}
+.fi-input-wrp,
+.fi-tabs,
+.fi-badge {
+    transition:
+        box-shadow 0.22s,
+        border-color 0.22s,
+        background-color 0.22s;
+}
+.fi-input-wrp:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--he-ink) 18%, transparent);
+}
+.fi-section:has(.fi-section-header):hover {
+    border-color: color-mix(in srgb, var(--he-ink) 22%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .fi-modal-window,
+    .fi-dropdown-panel,
+    .fi-no-notification {
+        animation: he-appear 0.24s var(--he-ease);
+    }
+    @keyframes he-appear {
+        from {
+            opacity: 0;
+            scale: 0.98;
+            translate: 0 4px;
+        }
+        to {
+            opacity: 1;
+            scale: 1;
+            translate: 0 0;
+        }
+    }
+}

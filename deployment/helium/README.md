@@ -12,7 +12,7 @@ git push -u origin main
 
 ## Install on a server
 
-Use a dedicated Debian 13 x86-64 system with systemd, cgroups v2, root access and curl. Point the Panel hostname at the server. Allow inbound TCP 80 and 443 for the Panel and certificate issuance, TCP 8443 for the native gateway and its WebSockets, and the game ports you assign. The initial allocations are 25565 through 25568. Games can use TCP and UDP. Choose a machine with enough RAM for the Panel, operating system and the games you plan to run.
+Use a dedicated Ubuntu 24.04 or Debian 13 x86-64 system with systemd, cgroups v2, root access and curl. Point the Panel hostname at the server. Allow inbound TCP 80 and 443 for the Panel and certificate issuance, TCP 8443 for the native gateway and its WebSockets, and the game ports you assign. The initial allocations are 25565 through 25568. Games can use TCP and UDP. Choose a machine with enough RAM for the Panel, operating system and the games you plan to run.
 
 ```bash
 repo='YOUR-GITHUB-NAME/YOUR-REPOSITORY'
@@ -20,9 +20,9 @@ curl -fsSL "https://raw.githubusercontent.com/$repo/main/install.sh" -o install-
   sudo bash install-helium.sh --repo "$repo" --domain panel.example.com
 ```
 
-Enter the administrator email and password at the terminal. The installer prints the login address after checking the Panel and services. Caddy obtains and renews the public certificate. PHP-FPM serves the original UI, SQLite stores the Panel state, and systemd runs the queue worker and scheduler. The native gateway listens behind Caddy on loopback. Each game receives its own Linux account, cgroup and network namespace.
+Enter the administrator email and password at the terminal. The installer prints the login address after checking the Panel and services. Caddy obtains and renews the public certificate. On Ubuntu, a pinned FrankenPHP runtime serves the UI through the helium-web unit. On Debian, Caddy and PHP-FPM serve the UI, SQLite stores the Panel state, and systemd runs the queue worker and scheduler. The native gateway listens behind Caddy on loopback. Each game receives its own Linux account, cgroup and network namespace.
 
-On pushes to `main` or `development`, the **Helium native release** GitHub Actions workflow can publish a commit-specific release. The installer checks the SHA-256 of its archive and confirms the embedded revision. For an unpublished commit the installer builds from the public checkout on the target machine. Source builds install Go, a JDK, Composer and frontend build tools and require additional disk and memory. Pass `--source` to select that path explicitly. To reproduce a specific build, use the same commit SHA in the raw URL and in `--ref`.
+On pushes to `main` or `development`, the **Helium native release** GitHub Actions workflow can publish a commit-specific release. The installer checks the SHA-256 of its archive and confirms the embedded revision. Ubuntu installs require the published release. On Debian, for an unpublished commit the installer builds from the public checkout on the target machine. Source builds install Go, a JDK, Composer and frontend build tools and require additional disk and memory. Pass `--source` to select that path explicitly. To reproduce a specific build, use the same commit SHA in the raw URL and in `--ref`.
 
 ## Local installation
 

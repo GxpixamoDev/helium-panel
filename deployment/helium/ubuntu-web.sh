@@ -4,7 +4,7 @@ install_vm_php() {
   local prefix=/usr/local/lib/helium-vm
   local digest=f0639ab1cdb0dd8c311c1d37b3278952b3c2b328106e09672b23f344f01d110a
   install -d -m0755 "$prefix"
-  if ! (cd "$prefix" && echo "$digest  frankenphp" | sha256sum --check --status); then
+  if [[ ! -f $prefix/frankenphp ]] || ! (cd "$prefix" && echo "$digest  frankenphp" | sha256sum --check --status); then
     curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 \
       https://github.com/php/frankenphp/releases/download/v1.13.6/frankenphp-linux-x86_64 -o "$prefix/frankenphp.new"
     (cd "$prefix" && echo "$digest  frankenphp.new" | sha256sum --check --status) || fail "PHP runtime checksum mismatch."

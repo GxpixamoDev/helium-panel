@@ -18,7 +18,13 @@ try {
 } catch {
     state = defaults;
 }
-const save = () => localStorage.setItem(key, JSON.stringify(state));
+const save = () => {
+    try {
+        localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+        // Keep the current session usable when browser storage is unavailable.
+    }
+};
 function element(tag, text, className) {
     const e = document.createElement(tag);
     if (text !== undefined) e.textContent = text;

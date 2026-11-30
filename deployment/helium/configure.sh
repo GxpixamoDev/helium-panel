@@ -35,6 +35,10 @@ else printf '%s\n' "$settings" >"$state/settings"; fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 packages=(python3 iproute2 quota e2fsprogs busybox-static curl ca-certificates jq openjdk-21-jre-headless)
+# Minimal Ubuntu guests may omit the modules needed by ext4 user quotas.
+if [[ $ID == ubuntu ]] && ! modprobe -n quota_v2 >/dev/null 2>&1; then
+  packages+=("linux-modules-extra-$(uname -r)")
+fi
 if [[ $mode != node && $ID != ubuntu ]]; then
   packages+=(caddy php8.4-fpm php8.4-cli php8.4-intl php8.4-mbstring php8.4-zip php8.4-sqlite3 php8.4-xml php8.4-curl php8.4-gd php8.4-bcmath)
 fi

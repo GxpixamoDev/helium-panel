@@ -43,5 +43,5 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$RUNNER_TEMP/release/"* --clobber
           else
-            gh release create "$tag" "$RUNNER_TEMP/release/"* --target "$GITHUB_SHA" --title "Helium ${GITHUB_SHA::12}" --notes "Native Debian 13 amd64 installer bundle."
+            gh release create "$tag" "$RUNNER_TEMP/release/"* --target "$GITHUB_SHA" --title "Helium ${GITHUB_SHA::12}" --notes "Native Ubuntu 24.04 and Debian 13 amd64 installer bundle."
           fi
