@@ -3,6 +3,14 @@ set -euo pipefail
 umask 022
 bundle=$1 mode=$2 domain=$3 email=$4 password_file=$5 game_ip=$6 slots=$7 data_gib=$8
 node_config=${9:-}
+. /etc/os-release
+php_bin=/usr/bin/php8.4
+game_package=luanti-server
+if [[ $ID == ubuntu ]]; then
+  . "$bundle/panel/deployment/helium/ubuntu-web.sh"
+  game_package=minetest-server
+  php_bin=/usr/local/lib/helium-vm/php
+fi
 revision=$(cat "$bundle/revision")
 state=/var/lib/helium-install
 app=/opt/helium-panel
@@ -14,7 +22,7 @@ flock -n 9 || fail "Another installation is running."
 if [[ -f $state/revision ]]; then
   [[ $(cat "$state/revision") == "$revision" ]] || fail "An existing Helium installation has a different release. Back it up before upgrading."
 else
-  for target in "$app" "$persist" /etc/helium-agent /etc/helium-node /etc/caddy/helium.caddy /etc/php/8.4/fpm/pool.d/helium.conf; do
+  for target in "$app" "$persist" /etc/helium-web /usr/local/lib/helium-vm /etc/helium-agent /etc/helium-node /etc/caddy/helium.caddy /etc/php/8.4/fpm/pool.d/helium.conf; do
     [[ ! -e $target ]] || fail "Existing unmanaged path: $target"
   done
   printf '%s\n' "$revision" >"$state/revision"
@@ -27,23 +35,24 @@ else printf '%s\n' "$settings" >"$state/settings"; fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 packages=(python3 iproute2 quota e2fsprogs busybox-static curl ca-certificates jq openjdk-21-jre-headless)
-if [[ $mode != node ]]; then
+if [[ $mode != node && $ID != ubuntu ]]; then
   packages+=(caddy php8.4-fpm php8.4-cli php8.4-intl php8.4-mbstring php8.4-zip php8.4-sqlite3 php8.4-xml php8.4-curl php8.4-gd php8.4-bcmath)
 fi
 apt-get install -y --no-install-recommends "${packages[@]}"
 # Luanti's Debian package provides the server binary and its example system unit.
 # Install on demand separately so that its global instance cannot claim game ports.
-if ! dpkg-query -W -f='${Status}' luanti-server 2>/dev/null | grep -q 'ok installed'; then
+if ! dpkg-query -W -f='${Status}' "$game_package" 2>/dev/null | grep -q 'ok installed'; then
   systemctl mask luanti-server.service minetest-server.service
-  apt-get install -y --no-install-recommends luanti-server
+  apt-get install -y --no-install-recommends "$game_package"
 fi
 if [[ $mode != node ]]; then
+  if [[ $ID == ubuntu ]]; then install_vm_php; fi
   if [[ -z $game_ip ]]; then
     if [[ $mode == local ]]; then game_ip=127.0.0.1
     else game_ip=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<NF;i++) if ($i=="src") print $(i+1)}' | head -1); fi
   fi
-  php -r 'exit(filter_var($argv[1], FILTER_VALIDATE_IP) ? 0 : 1);' "$game_ip" || fail "Pass a valid local --game-ip."
-  php -r 'exit(filter_var($argv[1], FILTER_VALIDATE_EMAIL) ? 0 : 1);' "$email" || fail "Invalid administrator email."
+  "$php_bin" -r 'exit(filter_var($argv[1], FILTER_VALIDATE_IP) ? 0 : 1);' "$game_ip" || fail "Pass a valid local --game-ip."
+  "$php_bin" -r 'exit(filter_var($argv[1], FILTER_VALIDATE_EMAIL) ? 0 : 1);' "$email" || fail "Invalid administrator email."
 fi
 
 make_account() {
@@ -62,7 +71,13 @@ for exe in helium-agent helium-node; do
 done
 install -d /etc/systemd/system/helium-agent.service.d
 install -m0644 "$bundle/native/pelican-pool.conf" /etc/systemd/system/helium-agent.service.d/
-install -m0600 "$bundle/native/profiles/luanti.json" /etc/helium-agent/runtimes.json
+if [[ $ID == ubuntu ]]; then
+  test -x /usr/lib/minetest/minetestserver
+  jq '.["helium/luanti:5"].argv[0] = "/usr/lib/minetest/minetestserver"' "$bundle/native/profiles/luanti.json" >"$state/runtime.tmp"
+  install -m0600 "$state/runtime.tmp" /etc/helium-agent/runtimes.json
+else
+  install -m0600 "$bundle/native/profiles/luanti.json" /etc/helium-agent/runtimes.json
+fi
 if [[ ! -e /etc/helium-agent/servers.json ]]; then
   (umask 077; echo '[]' >/etc/helium-agent/servers.json)
 fi
@@ -144,7 +159,7 @@ if [[ ! -e $persist/database.sqlite ]]; then install -o www-data -g www-data -m0
 if [[ $mode == local ]]; then url=http://127.0.0.1:8080; node_host=127.0.0.2; scheme=http
 else url="https://$domain"; node_host=$domain; scheme=https; fi
 if [[ ! -f .env ]]; then
-  app_key=$(php -r 'echo base64_encode(random_bytes(32));')
+  app_key=$("$php_bin" -r 'echo base64_encode(random_bytes(32));')
   (umask 077; cat > .env.new <<ENV
 APP_NAME="Helium Panel"
 APP_ENV=production
@@ -163,12 +178,19 @@ ENV
   )
   chown root:www-data .env.new; chmod 0640 .env.new; mv .env.new .env
 fi
-runuser -u www-data -- php artisan migrate --force --seed
-runuser -u www-data -- php deployment/helium/bootstrap.php "$node_host" "$scheme" "$game_ip" "$email" <"$password_file" >"$state/gateway.tmp"
+runuser -u www-data -- "$php_bin" artisan migrate --force --seed
+runuser -u www-data -- "$php_bin" deployment/helium/bootstrap.php "$node_host" "$scheme" "$game_ip" "$email" <"$password_file" >"$state/gateway.tmp"
 jq -e '.Token and .TokenID and .Audience' "$state/gateway.tmp" >/dev/null
 install -m0640 -o root -g helium-node "$state/gateway.tmp" /etc/helium-node/config.json
 rm -f "$state/gateway.tmp"
 
+install -m0644 deployment/helium/helium-schedule.timer /etc/systemd/system/
+if [[ $ID == ubuntu ]]; then
+  configure_vm_web
+  systemctl daemon-reload
+  systemctl enable --now helium-web.service
+  systemctl restart helium-web.service
+else
 cat >/etc/php/8.4/fpm/pool.d/helium.conf <<'POOL'
 [helium]
 user = www-data
@@ -203,10 +225,11 @@ fi
 grep -Fxq 'import /etc/caddy/helium.caddy' /etc/caddy/Caddyfile || echo 'import /etc/caddy/helium.caddy' >>/etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 php-fpm8.4 -t
-install -m0644 deployment/helium/helium-{queue.service,schedule.service,schedule.timer} /etc/systemd/system/
+install -m0644 deployment/helium/helium-{queue.service,schedule.service} /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now php8.4-fpm caddy
 systemctl reload php8.4-fpm caddy
+fi
 systemctl enable --now helium-node helium-queue helium-schedule.timer
 systemctl restart helium-agent helium-node helium-queue
 for unit in helium-agent helium-node helium-queue helium-schedule.timer; do systemctl is-active --quiet "$unit"; done

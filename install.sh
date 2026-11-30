@@ -20,6 +20,7 @@ HELP
 }
 build_from_github() {
   local repo=$1 sha=$2 out=$3 work
+  [[ $ID != ubuntu ]] || fail "Ubuntu VM installation uses the prebuilt release. Wait for the Helium native release workflow to finish, then rerun."
   echo "Building Helium from GitHub commit $sha."
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -qq
@@ -72,7 +73,7 @@ main() {
   done
   [[ $EUID == 0 ]] || fail "Run with sudo or as root."
   . /etc/os-release
-  [[ $ID == debian && $VERSION_ID == 13 && $(uname -m) == x86_64 ]] || fail "This release supports Debian 13 x86-64."
+  [[ $(uname -m) == x86_64 && ( ( $ID == debian && $VERSION_ID == 13 ) || ( $ID == ubuntu && $VERSION_ID == 24.04 ) ) ]] || fail "Use a Debian 13 or Ubuntu 24.04 x86-64 VM."
   [[ -d /run/systemd/system && -f /sys/fs/cgroup/cgroup.controllers ]] || fail "systemd and cgroups v2 are required."
   [[ $mode ]] || fail "Pass --domain panel.example.com, --local or --node-config PATH."
   if [[ $mode == public ]]; then
