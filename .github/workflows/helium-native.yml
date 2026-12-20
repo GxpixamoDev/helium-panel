@@ -12,12 +12,12 @@ jobs:
   package:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: native-agent/go.mod
           cache-dependency-path: native-agent/go.sum
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -27,7 +27,7 @@ jobs:
           extensions: bcmath, curl, gd, intl, mbstring, pdo_sqlite, xml, zip
           tools: composer:v2
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
